@@ -31,17 +31,17 @@ public class CategoryServiceImpl implements CategoryService {
 
     @Override
     public Category createCategory(CreateCategoryRequest request) {
-        // Create category from request
+
         Category category = new Category(null, request.getName());
-        // Save and return created category
+
         long id = categoryRepository.create(category);
-        category.setId(id); // Assign the generated ID to the category
+        category.setId(id);
         return category;
     }
 
     @Override
     public void updateCategory(UpdateCategoryRequest request) {
-        // Update category based on the request
+
         Category category = new Category(request.getId(), request.getName());
         categoryRepository.update(category);
     }

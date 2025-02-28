@@ -23,7 +23,6 @@ public class CategoryController {
         this.categoryService = categoryService;
     }
 
-    // Create a new category
     @PostMapping
     public ResponseEntity<CreateCategoryResponse> createCategory(@RequestBody CreateCategoryRequest request) {
         Category category = categoryService.createCategory(request);
@@ -31,7 +30,6 @@ public class CategoryController {
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
-    // Update an existing category
     @PutMapping("/{id}")
     public ResponseEntity<Void> updateCategory(@PathVariable Long id, @RequestBody UpdateCategoryRequest request) {
         request.setId(id);
@@ -39,21 +37,18 @@ public class CategoryController {
         return ResponseEntity.noContent().build();
     }
 
-    // Delete a category
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteCategory(@PathVariable Long id) {
         categoryService.deleteCategory(id);
         return ResponseEntity.noContent().build();
     }
 
-    // Get all categories (optional filtering by category name)
     @GetMapping
     public ResponseEntity<List<Category>> getAllCategories(GetAllCategoriesRequest request) {
         List<Category> categories = categoryService.getAllCategories(request.getCategoryName());
         return ResponseEntity.ok(categories);
     }
 
-    // Get category by ID
     @GetMapping("/{id}")
     public ResponseEntity<Category> getCategoryById(@PathVariable Long id) {
         Optional<Category> category = categoryService.getCategoryById(id);
