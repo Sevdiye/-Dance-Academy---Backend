@@ -11,46 +11,73 @@ import java.util.Optional;
 
 @Repository
 public class FakeCategoryRepositoryImpl implements CategoryRepository {
+
     private static long nextId = 1;
     private final List<Category> savedCategories;
 
     public FakeCategoryRepositoryImpl() {
         this.savedCategories = new ArrayList<>();
-        this.create(new Category(1L, "Hip Hop"));
-        this.create(new Category(2L, "Ballet"));
-        this.create(new Category(3L, "Salsa"));
+        // Adding some fake data for testing
+        this.create(new Category(null, "Hip Hop"));
+        this.create(new Category(null, "Ballet"));
+        this.create(new Category(null, "Jazz"));
     }
 
     @Override
-    public Optional<Category> get(Long id) {
-        for (Category category: savedCategories) {
-            if (category.getId() == id){
-                return Optional.of(category);
+    public boolean existsByName(String categoryName) {
+        for (Category category : savedCategories) {
+            if (category.getName().equalsIgnoreCase(categoryName)) {
+                return true;
             }
         }
-        return Optional.empty();
+        return false;
     }
 
     @Override
-    public Category create(Category category) {
+    public List<Category> getAll(String categoryName) {
+        List<Category> result = new ArrayList<>();
+        for (Category category : savedCategories) {
+            if (categoryName == null || category.getName().toLowerCase().contains(categoryName.toLowerCase())) {
+                result.add(category);
+            }
+        }
+        return result;
+    }
+
+    @Override
+    public long create(Category category) {
         category.setId(nextId++);
         savedCategories.add(category);
-        return category;
+        return category.getId();
     }
 
     @Override
-    public Category update(Category category) {
-        for (int i = 0; i < savedCategories.size(); i++) {
-            if (savedCategories.get(i).getId().equals(category.getId())) {
-                savedCategories.set(i, category);
-                return category;
-            }
+    public void update(Category category) {
+        Optional<Category> categoryOptional = get(category.getId());
+        if (categoryOptional.isPresent()) {
+            Category existingCategory = categoryOptional.get();
+            existingCategory.setName(category.getName());
         }
-        throw new RuntimeException("Category not found");
+    }
+
+    @Override
+    public void delete(long categoryId) {
+        Optional<Category> categoryOptional = get(categoryId);
+        categoryOptional.ifPresent(savedCategories::remove);
     }
 
     @Override
     public List<Category> getAll() {
         return Collections.unmodifiableList(savedCategories);
+    }
+
+    @Override
+    public Optional<Category> get(long categoryId) {
+        for (Category category : savedCategories) {
+            if (category.getId() == categoryId) {
+                return Optional.of(category);
+            }
+        }
+        return Optional.empty();
     }
 }

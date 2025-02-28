@@ -1,7 +1,6 @@
 package org.example.danceacademy.business.impl;
 
 import org.example.danceacademy.business.CategoryService;
-import org.example.danceacademy.controller.converters.CategoryConverter;
 import org.example.danceacademy.controller.dto.CreateCategoryRequest;
 import org.example.danceacademy.controller.dto.UpdateCategoryRequest;
 import org.example.danceacademy.domain.Category;
@@ -13,6 +12,7 @@ import java.util.Optional;
 
 @Service
 public class CategoryServiceImpl implements CategoryService {
+
     private final CategoryRepository categoryRepository;
 
     public CategoryServiceImpl(CategoryRepository categoryRepository) {
@@ -20,79 +20,34 @@ public class CategoryServiceImpl implements CategoryService {
     }
 
     @Override
+    public List<Category> getAllCategories(String categoryName) {
+        return categoryRepository.getAll(categoryName);
+    }
+
+    @Override
+    public Optional<Category> getCategoryById(Long categoryId) {
+        return categoryRepository.get(categoryId);
+    }
+
+    @Override
     public Category createCategory(CreateCategoryRequest request) {
-        Category category = CategoryConverter.toCategory(request);
-        return categoryRepository.create(category);
+        // Create category from request
+        Category category = new Category(null, request.getName());
+        // Save and return created category
+        long id = categoryRepository.create(category);
+        category.setId(id); // Assign the generated ID to the category
+        return category;
     }
 
     @Override
-    public Category updateCategory(UpdateCategoryRequest request) {
-        Optional<Category> categoryOpt = categoryRepository.get(request.getId());
-        if (categoryOpt.isPresent()) {
-            Category category = CategoryConverter.toCategory(request);
-            return categoryRepository.update(category);
-        }
-        throw new RuntimeException("Category not found");
+    public void updateCategory(UpdateCategoryRequest request) {
+        // Update category based on the request
+        Category category = new Category(request.getId(), request.getName());
+        categoryRepository.update(category);
     }
 
     @Override
-    public List<Category> getCategories() {
-        return categoryRepository.getAll();
+    public void deleteCategory(Long categoryId) {
+        categoryRepository.delete(categoryId);
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
