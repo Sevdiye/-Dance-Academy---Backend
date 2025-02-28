@@ -31,5 +31,9 @@ public class CategoryController {
         return ResponseEntity.ok(category);
     }
 
-
+    @GetMapping
+    public ResponseEntity<GetCategoriesResponse> getCategories() {
+        List<Category> categories = categoryService.getCategories();
+        return ResponseEntity.ok(new GetCategoriesResponse(categories));
+    }
 }

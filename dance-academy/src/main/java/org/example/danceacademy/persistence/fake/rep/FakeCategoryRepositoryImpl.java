@@ -12,11 +12,23 @@ import java.util.Optional;
 @Repository
 public class FakeCategoryRepositoryImpl implements CategoryRepository {
     private static long nextId = 1;
-    private final List<Category> savedCategories = new ArrayList<>();
+    private final List<Category> savedCategories;
+
+    public FakeCategoryRepositoryImpl() {
+        this.savedCategories = new ArrayList<>();
+        this.create(new Category(1L, "Hip Hop"));
+        this.create(new Category(2L, "Ballet"));
+        this.create(new Category(3L, "Salsa"));
+    }
 
     @Override
     public Optional<Category> get(Long id) {
-        return savedCategories.stream().filter(c -> c.getId().equals(id)).findFirst();
+        for (Category category: savedCategories) {
+            if (category.getId() == id){
+                return Optional.of(category);
+            }
+        }
+        return Optional.empty();
     }
 
     @Override
