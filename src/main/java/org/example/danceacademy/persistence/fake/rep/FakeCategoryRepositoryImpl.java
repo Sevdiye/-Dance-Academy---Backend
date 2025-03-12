@@ -17,7 +17,6 @@ public class FakeCategoryRepositoryImpl implements CategoryRepository {
 
     public FakeCategoryRepositoryImpl() {
         this.savedCategories = new ArrayList<>();
-        // Adding some fake data for testing
         this.create(new Category(null, "Hip Hop"));
         this.create(new Category(null, "Ballet"));
         this.create(new Category(null, "Jazz"));

@@ -7,17 +7,17 @@ import java.util.Optional;
 
 public interface CategoryRepository {
 
-    boolean existsByName(String categoryName); // Check if a category exists by name
+    boolean existsByName(String categoryName);
 
-    List<Category> getAll(String categoryName); // Get categories, optionally filtered by name
+    List<Category> getAll(String categoryName);
 
-    long create(Category category); // Create a category
+    long create(Category category);
 
-    void update(Category category); // Update a category
+    void update(Category category);
 
-    void delete(long categoryId); // Delete a category
+    void delete(long categoryId);
 
-    List<Category> getAll(); // Get all categories
+    List<Category> getAll();
 
-    Optional<Category> get(long categoryId); // Get a category by ID
+    Optional<Category> get(long categoryId);
 }
