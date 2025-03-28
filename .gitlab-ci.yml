@@ -1,6 +1,7 @@
 stages:
   - build
   - test
+  - deploy
 
 variables:
   GRADLE_OPTS: "-Dorg.gradle.daemon=false"
@@ -14,4 +15,12 @@ build:
 test:
   stage: test
   script:
-    - ./gradlew test
+    - ./gradlew test
+
+deploy:
+  stage: deploy
+  script:
+    - ./gradlew build
+    - docker build -t dance-academy .
+    - docker run -d --name dance-academy-container --link MySqlContainer:mysql -p 8090:8080 dance-academy
+    - docker-compose up
