@@ -1,31 +1,20 @@
+version: '3'
 services:
+  mysql:
+    image: mysql:latest
+    environment:
+      MYSQL_ROOT_PASSWORD: password
+      MYSQL_DATABASE: db
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+  dance-academy:
+    build: .
+    ports:
+      - "8090:8080"
+    depends_on:
+      - mysql
 
- todo_DB:
-   image: mysql:latest
-   container_name: MySqlContainer
-   restart: always
-   ports:
-     - "3307:3306"
-   environment:
-     MYSQL_ROOT_PASSWORD: password
-     MYSQL_DATABASE: db
-   networks:
-     - app-network
-
- todo-app:
-   build: .
-   restart: on-failure
-   container_name: dance-academy
-   environment:
-     spring_profiles_active: docker
-   ports:
-     - "8090:8080"
-   depends_on:
-     - db
-   networks:
-     - app-network
-
-
-
-
-
+volumes:
+  mysql_data:
