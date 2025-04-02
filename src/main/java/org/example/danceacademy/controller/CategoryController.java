@@ -5,6 +5,7 @@ import org.example.danceacademy.controller.dto.UpdateCategoryRequest;
 import org.example.danceacademy.controller.dto.CreateCategoryResponse;
 import org.example.danceacademy.controller.dto.GetAllCategoriesRequest;
 import org.example.danceacademy.business.CategoryService;
+import org.example.danceacademy.controller.converters.CategoryConverter;
 import org.example.danceacademy.domain.Category;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -12,6 +13,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/categories")
@@ -20,21 +22,21 @@ public class CategoryController {
     private final CategoryService categoryService;
 
     public CategoryController(CategoryService categoryService) {
-
         this.categoryService = categoryService;
     }
 
     @PostMapping
     public ResponseEntity<CreateCategoryResponse> createCategory(@RequestBody CreateCategoryRequest request) {
-        Category category = categoryService.createCategory(request);
-        CreateCategoryResponse response = new CreateCategoryResponse(category.getId());
-        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+        Category category = CategoryConverter.createCategoryRequestToCategory(request);
+        Category createdCategory = categoryService.createCategory(category);
+        return ResponseEntity.status(HttpStatus.CREATED).body(new CreateCategoryResponse(createdCategory.getId()));
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<Void> updateCategory(@PathVariable Long id, @RequestBody UpdateCategoryRequest request) {
-        request.setId(id);
-        categoryService.updateCategory(request);
+        Category category = CategoryConverter.updateCategoryRequestToCategory(request);
+        category.setId(id);
+        categoryService.updateCategory(category);
         return ResponseEntity.noContent().build();
     }
 
@@ -45,14 +47,19 @@ public class CategoryController {
     }
 
     @GetMapping
-    public ResponseEntity<List<Category>> getAllCategories(GetAllCategoriesRequest request) {
-        List<Category> categories = categoryService.getAllCategories(request.getCategoryName());
-        return ResponseEntity.ok(categories);
+    public ResponseEntity<List<GetAllCategoriesRequest>> getAllCategories(@RequestParam(required = false) String categoryName) {
+        List<Category> categories = categoryService.getAllCategories(categoryName);
+        List<GetAllCategoriesRequest> response = categories.stream()
+                .map(category -> new GetAllCategoriesRequest(category.getName()))
+                .collect(Collectors.toList());
+        return ResponseEntity.ok(response);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Category> getCategoryById(@PathVariable Long id) {
+    public ResponseEntity<GetAllCategoriesRequest> getCategoryById(@PathVariable Long id) {
         Optional<Category> category = categoryService.getCategoryById(id);
-        return category.map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound().build());
+        return category
+                .map(c -> ResponseEntity.ok(new GetAllCategoriesRequest(c.getName())))
+                .orElseGet(() -> ResponseEntity.notFound().<GetAllCategoriesRequest>build());
     }
 }

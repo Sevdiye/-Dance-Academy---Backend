@@ -3,7 +3,6 @@ package org.example.danceacademy.controller.converters;
 import org.example.danceacademy.domain.Category;
 import org.example.danceacademy.controller.dto.CreateCategoryRequest;
 import org.example.danceacademy.controller.dto.UpdateCategoryRequest;
-import org.example.danceacademy.controller.dto.DeleteCategoryRequest;
 import org.example.danceacademy.controller.dto.GetAllCategoriesRequest;
 
 public final class CategoryConverter {
@@ -18,11 +17,7 @@ public final class CategoryConverter {
         return new Category(request.getId(), request.getName());
     }
 
-    public static Category deleteCategoryRequestToCategory(DeleteCategoryRequest request) {
-        return new Category(request.getId(), null);
-    }
-
-    public static GetAllCategoriesRequest categoryNameToGetAllCategoriesRequest(String categoryName) {
-        return new GetAllCategoriesRequest(categoryName);
+    public static GetAllCategoriesRequest categoryToGetAllCategoriesRequest(Category category) {
+        return new GetAllCategoriesRequest(category.getName());
     }
 }

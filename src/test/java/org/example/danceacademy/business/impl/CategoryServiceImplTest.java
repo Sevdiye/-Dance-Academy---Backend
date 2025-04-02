@@ -57,31 +57,35 @@ class CategoryServiceImplTest {
     void createCategoryShouldCreateCategory() {
         // arrange
         CreateCategoryRequest request = new CreateCategoryRequest("Ballet");
+        Category categoryToCreate = new Category(null, "Ballet");  // No ID initially
         Category createdCategory = new Category(1L, "Ballet");
-        when(categoryRepository.create(any(Category.class))).thenReturn(1L);
+
+        when(categoryRepository.create(categoryToCreate)).thenReturn(1L);  // Mock repository's create behavior
 
         // act
-        Category result = categoryService.createCategory(request);
+        Category result = categoryService.createCategory(categoryToCreate);
 
         // assert
         assertNotNull(result, "Created category should not be null.");
         assertEquals(1L, result.getId(), "Category ID does not match.");
         assertEquals("Ballet", result.getName(), "Category name does not match.");
 
-        verify(categoryRepository).create(any(Category.class));
+        verify(categoryRepository).create(categoryToCreate);  // Ensure repository create was called
     }
 
     @Test
     void updateCategoryShouldUpdateCategory() {
         // arrange
         UpdateCategoryRequest request = new UpdateCategoryRequest(1L, "Updated Hip Hop");
-        doNothing().when(categoryRepository).update(any(Category.class));
+        Category categoryToUpdate = new Category(1L, "Updated Hip Hop");
+
+        doNothing().when(categoryRepository).update(categoryToUpdate);
 
         // act
-        categoryService.updateCategory(request);
+        categoryService.updateCategory(categoryToUpdate);
 
         // assert
-        verify(categoryRepository).update(any(Category.class));
+        verify(categoryRepository).update(categoryToUpdate);  // Ensure repository update was called
     }
 
     @Test
@@ -93,6 +97,6 @@ class CategoryServiceImplTest {
         categoryService.deleteCategory(1L);
 
         // assert
-        verify(categoryRepository).delete(1L);
+        verify(categoryRepository).delete(1L);  // Ensure repository delete was called
     }
 }

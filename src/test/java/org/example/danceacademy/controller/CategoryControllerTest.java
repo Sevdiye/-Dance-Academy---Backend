@@ -1,9 +1,11 @@
 package org.example.danceacademy.controller;
 
 import org.example.danceacademy.business.CategoryService;
+import org.example.danceacademy.controller.converters.CategoryConverter;
 import org.example.danceacademy.controller.dto.CreateCategoryRequest;
 import org.example.danceacademy.controller.dto.CreateCategoryResponse;
 import org.example.danceacademy.controller.dto.UpdateCategoryRequest;
+import org.example.danceacademy.controller.dto.GetAllCategoriesRequest;  // Update import
 import org.example.danceacademy.domain.Category;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
@@ -19,19 +21,19 @@ class CategoryControllerTest {
 
     @Test
     void createCategoryShouldReturn201ResponseWithCategoryId() {
-        // arrange
+        // Arrange
         CategoryService categoryService = mock(CategoryService.class);
         CategoryController categoryController = new CategoryController(categoryService);
         CreateCategoryRequest request = new CreateCategoryRequest();
         request.setName("Hip Hop");
         Category category = new Category(1L, "Hip Hop");
 
-        when(categoryService.createCategory(request)).thenReturn(category);
+        when(categoryService.createCategory(any(Category.class))).thenReturn(category);
 
-        // act
+        // Act
         ResponseEntity<CreateCategoryResponse> result = categoryController.createCategory(request);
 
-        // assert
+        // Assert
         assertEquals(HttpStatus.CREATED, result.getStatusCode(), "Wrong response status code.");
         assertNotNull(result.getBody(), "Response body should not be null.");
         assertEquals(1L, result.getBody().getCategoryId(), "Wrong category ID.");
@@ -39,66 +41,68 @@ class CategoryControllerTest {
 
     @Test
     void updateCategoryShouldReturn204Response() {
-        // arrange
+        // Arrange
         CategoryService categoryService = mock(CategoryService.class);
         CategoryController categoryController = new CategoryController(categoryService);
         UpdateCategoryRequest request = new UpdateCategoryRequest();
         request.setName("Updated Hip Hop");
 
-        doNothing().when(categoryService).updateCategory(any(UpdateCategoryRequest.class));
+        doNothing().when(categoryService).updateCategory(any(Category.class));
 
-        // act
+        // Act
         ResponseEntity<Void> result = categoryController.updateCategory(1L, request);
 
-        // assert
+        // Assert
         assertEquals(HttpStatus.NO_CONTENT, result.getStatusCode(), "Wrong response status code.");
     }
 
     @Test
     void deleteCategoryShouldReturn204Response() {
-        // arrange
+        // Arrange
         CategoryService categoryService = mock(CategoryService.class);
         CategoryController categoryController = new CategoryController(categoryService);
 
         doNothing().when(categoryService).deleteCategory(1L);
 
-        // act
+        // Act
         ResponseEntity<Void> result = categoryController.deleteCategory(1L);
 
-        // assert
+        // Assert
         assertEquals(HttpStatus.NO_CONTENT, result.getStatusCode(), "Wrong response status code.");
     }
-    
+
     @Test
-    void getCategoryByIdShouldReturn200ResponseWithCategory() {
-        // arrange
+    void getCategoryByIdShouldReturn200ResponseWithCategoryDTO() {
+        // Arrange
         CategoryService categoryService = mock(CategoryService.class);
         CategoryController categoryController = new CategoryController(categoryService);
         Category category = new Category(1L, "Hip Hop");
+        GetAllCategoriesRequest responseDto = new GetAllCategoriesRequest(category.getName());  // Update to use GetAllCategoriesRequest
 
         when(categoryService.getCategoryById(1L)).thenReturn(Optional.of(category));
 
-        // act
-        ResponseEntity<Category> result = categoryController.getCategoryById(1L);
+        // Act
+        ResponseEntity<GetAllCategoriesRequest> result = categoryController.getCategoryById(1L);  // Update to use GetAllCategoriesRequest
 
         // Assert
         assertEquals(HttpStatus.OK, result.getStatusCode(), "Wrong response status code.");
         assertNotNull(result.getBody(), "Response body should not be null.");
-        assertEquals("Hip Hop", result.getBody().getName(), "Wrong category name.");
+        assertEquals("Hip Hop", result.getBody().getCategoryName(), "Wrong category name.");  // Adjust assertion to categoryName
     }
 
     @Test
     void getCategoryByIdShouldReturn404ResponseWhenNotFound() {
-        // arrange
+        // Arrange
         CategoryService categoryService = mock(CategoryService.class);
         CategoryController categoryController = new CategoryController(categoryService);
 
         when(categoryService.getCategoryById(1L)).thenReturn(Optional.empty());
 
-        // act
-        ResponseEntity<Category> result = categoryController.getCategoryById(1L);
+        // Act
+        ResponseEntity<GetAllCategoriesRequest> result = categoryController.getCategoryById(1L);  // Update to use GetAllCategoriesRequest
 
-        // assert
+        // Assert
         assertEquals(HttpStatus.NOT_FOUND, result.getStatusCode(), "Wrong response status code.");
     }
 }
+;

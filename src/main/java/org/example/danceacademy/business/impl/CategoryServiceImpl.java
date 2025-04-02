@@ -1,8 +1,6 @@
 package org.example.danceacademy.business.impl;
 
 import org.example.danceacademy.business.CategoryService;
-import org.example.danceacademy.controller.dto.CreateCategoryRequest;
-import org.example.danceacademy.controller.dto.UpdateCategoryRequest;
 import org.example.danceacademy.domain.Category;
 import org.example.danceacademy.persistence.CategoryRepository;
 import org.springframework.stereotype.Service;
@@ -30,19 +28,14 @@ public class CategoryServiceImpl implements CategoryService {
     }
 
     @Override
-    public Category createCategory(CreateCategoryRequest request) {
-
-        Category category = new Category(null, request.getName());
-
+    public Category createCategory(Category category) {
         long id = categoryRepository.create(category);
         category.setId(id);
         return category;
     }
 
     @Override
-    public void updateCategory(UpdateCategoryRequest request) {
-
-        Category category = new Category(request.getId(), request.getName());
+    public void updateCategory(Category category) {
         categoryRepository.update(category);
     }
 

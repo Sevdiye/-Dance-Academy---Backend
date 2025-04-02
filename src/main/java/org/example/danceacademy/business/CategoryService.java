@@ -13,9 +13,9 @@ public interface CategoryService {
 
     Optional<Category> getCategoryById(Long categoryId);
 
-    Category createCategory(CreateCategoryRequest request);
+    Category createCategory(Category category);
 
-    void updateCategory(UpdateCategoryRequest request);
+    void updateCategory(Category category);
 
     void deleteCategory(Long categoryId);
 }
