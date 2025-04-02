@@ -21,7 +21,9 @@ deploy:
   stage: deploy
   script:
     - ./gradlew clean assemble
-    - docker build -t dance-academy .
-    - docker stop dance-academy-container
-    - docker rm dance-academy-container
-    - docker run -d --name dance-academy-container --link MySqlContainer:mysql -p 8090:8080 dance-academy
+      - docker build -t dance-academy .
+      - docker stop dance-academy-container || true
+      - docker rm dance-academy-container || true
+      - docker network create dance-network || true
+      - docker network connect dance-network MySqlContainer
+      - docker run -d --name dance-academy-container --network dance-network -p 8090:8080 -e SPRING_DATASOURCE_URL=jdbc:mysql://MySqlContainer:3306/db -e SPRING_DATASOURCE_USERNAME=root -e SPRING_DATASOURCE_PASSWORD=password dance-academy
