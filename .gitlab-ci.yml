@@ -20,7 +20,7 @@ test:
 deploy:
   stage: deploy
   script:
-    - ./gradlew build
+    - docker stop dance-academy-container || true 
+    - docker rm dance-academy-container || true
     - docker build -t dance-academy .
     - docker run -d --name dance-academy-container --link MySqlContainer:mysql -p 8090:8080 dance-academy
-    - docker-compose up
