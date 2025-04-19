@@ -57,10 +57,10 @@ class CategoryServiceImplTest {
     void createCategoryShouldCreateCategory() {
         // arrange
         CreateCategoryRequest request = new CreateCategoryRequest("Ballet");
-        Category categoryToCreate = new Category(null, "Ballet");  // No ID initially
+        Category categoryToCreate = new Category(null, "Ballet");
         Category createdCategory = new Category(1L, "Ballet");
 
-        when(categoryRepository.create(categoryToCreate)).thenReturn(1L);  // Mock repository's create behavior
+        when(categoryRepository.create(categoryToCreate)).thenReturn(1L);
 
         // act
         Category result = categoryService.createCategory(categoryToCreate);
@@ -70,7 +70,7 @@ class CategoryServiceImplTest {
         assertEquals(1L, result.getId(), "Category ID does not match.");
         assertEquals("Ballet", result.getName(), "Category name does not match.");
 
-        verify(categoryRepository).create(categoryToCreate);  // Ensure repository create was called
+        verify(categoryRepository).create(categoryToCreate);
     }
 
     @Test
@@ -85,7 +85,7 @@ class CategoryServiceImplTest {
         categoryService.updateCategory(categoryToUpdate);
 
         // assert
-        verify(categoryRepository).update(categoryToUpdate);  // Ensure repository update was called
+        verify(categoryRepository).update(categoryToUpdate);
     }
 
     @Test
@@ -97,6 +97,6 @@ class CategoryServiceImplTest {
         categoryService.deleteCategory(1L);
 
         // assert
-        verify(categoryRepository).delete(1L);  // Ensure repository delete was called
+        verify(categoryRepository).delete(1L);
     }
 }
