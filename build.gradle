@@ -85,7 +85,7 @@ sonar {
 	properties {
 		property "sonar.host.url", "http://localhost:9002"
 		property "sonar.login", "e5570cc029bf737098c1f3a8eeed24871b532c59"
-
+		property "sonar.coverage.jacoco.xmlReportPaths", "${buildDir}/reports/jacoco/test/jacocoTestReport.xml"
 	}
 }
 

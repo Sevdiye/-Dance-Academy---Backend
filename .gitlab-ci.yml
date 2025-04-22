@@ -4,7 +4,6 @@ stages:
   - sonar
   - deploy
 
-
 variables:
   GRADLE_OPTS: "-Dorg.gradle.daemon=false"
 
@@ -22,7 +21,8 @@ test:
 sonar:
   stage: sonar
   script:
-    - ./gradlew sonarqube
+    - ./gradlew clean build jacocoTestReport
+    - ./gradlew sonar -Dsonar.java.binaries=build/classes
 
 deploy:
   stage: deploy
