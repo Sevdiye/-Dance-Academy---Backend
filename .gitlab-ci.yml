@@ -21,8 +21,8 @@ test:
 sonar:
   stage: sonar
   script:
-#    - ./gradlew clean build jacocoTestReport
-    - ./gradlew sonarqube
+    - ./gradlew clean build jacocoTestReport sonar
+
 
 
 deploy:
