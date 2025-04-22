@@ -21,8 +21,9 @@ test:
 sonar:
   stage: sonar
   script:
-    - ./gradlew clean build jacocoTestReport
-    - ./gradlew sonar -Dsonar.java.binaries=build/classes
+#    - ./gradlew clean build jacocoTestReport
+    - ./gradlew sonarqube
+
 
 deploy:
   stage: deploy
