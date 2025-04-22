@@ -77,15 +77,15 @@ dependencies {
 
 tasks.named('test') {
 	useJUnitPlatform {
-		includeTags 'unit', 'integration' // Ensures this task runs both unit and integration tests.
+		includeTags 'unit', 'integration'
 	}
 }
 
 sonar {
 	properties {
-//		property "sonar.projectKey", "petpal"
-//		property "sonar.projectName", "petpal2"
-//		property 'sonar.token', "sqp_e9aab6ae7954b697ad572c094fda4e98d6c85263"
+		property "sonar.host.url", "http://localhost:9002"
+		property "sonar.login", "e5570cc029bf737098c1f3a8eeed24871b532c59"
+
 	}
 }
 
@@ -104,7 +104,7 @@ jacocoTestReport {
 tasks.register('unitTest', Test) {
 	description = 'Run unit tests'
 	useJUnitPlatform {
-		includeTags 'unit' // Use @Tag("unit") in test classes
+		includeTags 'unit'
 	}
 	testClassesDirs = sourceSets.test.output.classesDirs
 	classpath = sourceSets.test.runtimeClasspath
@@ -114,7 +114,7 @@ tasks.register('unitTest', Test) {
 tasks.register('integrationTest', Test) {
 	description = 'Run integration tests'
 	useJUnitPlatform {
-		includeTags 'integration' // Use @Tag("integration") in test classes
+		includeTags 'integration'
 	}
 	testClassesDirs = sourceSets.test.output.classesDirs
 	classpath = sourceSets.test.runtimeClasspath

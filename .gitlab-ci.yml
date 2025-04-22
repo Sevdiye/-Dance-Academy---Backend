@@ -1,7 +1,9 @@
 stages:
   - build
   - test
+  - sonar
   - deploy
+
 
 variables:
   GRADLE_OPTS: "-Dorg.gradle.daemon=false"
@@ -17,6 +19,11 @@ test:
   script:
     - ./gradlew test
 
+sonar:
+  stage: sonar
+  script:
+    - ./gradlew sonarqube
+
 deploy:
   stage: deploy
   script:
@@ -27,3 +34,4 @@ deploy:
       - docker network create dance-network || true
       - docker network connect dance-network MySqlContainer
       - docker run -d --name dance-academy-container --network dance-network -p 8090:8080 -e SPRING_DATASOURCE_URL=jdbc:mysql://MySqlContainer:3306/db -e SPRING_DATASOURCE_USERNAME=root -e SPRING_DATASOURCE_PASSWORD=password dance-academy
+
