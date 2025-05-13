@@ -28,7 +28,6 @@ repositories {
 dependencies {
 	implementation 'org.springframework.boot:spring-boot-starter'
 	implementation 'org.springframework.boot:spring-boot-starter-web'
-	implementation 'org.springframework.boot:spring-boot-starter-websocket'
 	compileOnly 'org.projectlombok:lombok'
 	developmentOnly 'org.springframework.boot:spring-boot-devtools'
 	annotationProcessor 'org.springframework.boot:spring-boot-configuration-processor'
@@ -53,7 +52,7 @@ dependencies {
 
 	implementation 'com.h2database:h2'
 
-	implementation 'org.springframework.boot:spring-boot-starter-security'
+	//implementation 'org.springframework.boot:spring-boot-starter-security'
 
 	implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
 
@@ -91,7 +90,7 @@ sonar {
 
 
 jacocoTestReport {
-	dependsOn test // tests must run before generating the report
+	dependsOn test
 
 	reports {
 		xml.required = true
@@ -99,6 +98,29 @@ jacocoTestReport {
 		html.outputLocation = layout.buildDirectory.dir('jacocoHtml')
 	}
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // Task for Unit Tests
 tasks.register('unitTest', Test) {

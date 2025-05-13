@@ -9,7 +9,6 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
-@Repository
 public class FakeCategoryRepositoryImpl implements CategoryRepository {
 
     private static long nextId = 1;

@@ -10,4 +10,6 @@ import lombok.NoArgsConstructor;
 public class Membership {
     private Long id;
     private String name;
+    private Double price;
+
 }
