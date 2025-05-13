@@ -5,7 +5,7 @@ import org.example.danceacademy.persistence.jpa.entity.UserEntity;
 
 public class UserEntityConverter {
 
-    public static UserEntity convertToEntity(User user) {
+    public static UserEntity domainToEntity(User user) {
         if (user == null) {
             return null;
         }
@@ -17,11 +17,11 @@ public class UserEntityConverter {
                 user.getEmail(),
                 user.getPassword(),
                 user.getUserRole(),
-                MembershipConverter.convertToEntity(user.getMembershipType())
+                MembershipEntityConverter.domainToEntity(user.getMembershipType())
         );
     }
 
-    public static User convertToDomain(UserEntity entity) {
+    public static User entityToDomain(UserEntity entity) {
         if (entity == null) {
             return null;
         }
@@ -33,7 +33,7 @@ public class UserEntityConverter {
                 entity.getEmail(),
                 entity.getPassword(),
                 entity.getUserRole(),
-                MembershipConverter.convertToDomain(entity.getMembershipType())
+                MembershipEntityConverter.entityToDomain(entity.getMembershipType())
         );
     }
 }

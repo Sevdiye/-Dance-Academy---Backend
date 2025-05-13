@@ -3,9 +3,9 @@ package org.example.danceacademy.persistence.jpa.converters;
 import org.example.danceacademy.domain.Membership;
 import org.example.danceacademy.persistence.jpa.entity.MembershipEntity;
 
-public class MembershipConverter {
+public class MembershipEntityConverter {
 
-    public static MembershipEntity convertToEntity(Membership membership) {
+    public static MembershipEntity domainToEntity(Membership membership) {
         if (membership == null) {
             return null;
         }
@@ -17,7 +17,7 @@ public class MembershipConverter {
         );
     }
 
-    public static Membership convertToDomain(MembershipEntity entity) {
+    public static Membership entityToDomain(MembershipEntity entity) {
         if (entity == null) {
             return null;
         }

@@ -1,4 +1,32 @@
 package org.example.danceacademy.controller.converters;
 
-public class UserConverter {
+import org.example.danceacademy.controller.dto.CreateUserRequest;
+import org.example.danceacademy.controller.dto.CreateUserResponse;
+import org.example.danceacademy.domain.Membership;
+import org.example.danceacademy.domain.User;
+import org.example.danceacademy.domain.UserRole;
+
+public final class UserConverter {
+
+    private UserConverter() {
+    }
+
+    public static User createUserRequestToUser(CreateUserRequest request) {
+        Membership membership = new Membership();
+        membership.setId(request.getMembershipId());
+
+        return new User(
+                null,
+                request.getFirstName(),
+                request.getLastName(),
+                request.getEmail(),
+                request.getPassword(),
+                request.getUserRole(),
+                membership
+        );
+    }
+
+    public static CreateUserResponse userToCreateUserResponse(User user) {
+        return new CreateUserResponse(user.getId());
+    }
 }
