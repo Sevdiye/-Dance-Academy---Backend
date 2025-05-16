@@ -1,5 +1,7 @@
 package org.example.danceacademy.persistence;
 
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotNull;
 import org.example.danceacademy.domain.User;
 
 import java.util.List;
@@ -20,4 +22,6 @@ public interface UserRepository {
     void delete(Long id);
 
     void updatePassword(Long id, String newPassword);
+
+
 }

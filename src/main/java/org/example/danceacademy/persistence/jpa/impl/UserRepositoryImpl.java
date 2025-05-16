@@ -34,6 +34,7 @@ public class UserRepositoryImpl implements UserRepository {
                 .map(UserEntityConverter::entityToDomain);
     }
 
+
     @Override
     public List<User> getAll() {
         List<UserEntity> userEntities = jpaUser.findAll();
