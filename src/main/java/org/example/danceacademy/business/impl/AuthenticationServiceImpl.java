@@ -2,6 +2,7 @@ package org.example.danceacademy.business.impl;
 
 import org.example.danceacademy.business.AuthenticationService;
 import org.example.danceacademy.business.MembershipService;
+import org.example.danceacademy.business.exception.InvalidMembershipException;
 import org.example.danceacademy.domain.Membership;
 import org.example.danceacademy.domain.User;
 import org.example.danceacademy.business.exception.InvalidCredentialsException;
@@ -46,7 +47,7 @@ public class AuthenticationServiceImpl implements AuthenticationService {
 
         Membership membership = membershipRepository.findById(membershipId);
         if(membership == null){
-            throw new InvalidCredentialsException(); //TODO membership exception
+            throw new InvalidMembershipException();
         }
 
         user.setMembershipType(membership);

@@ -37,7 +37,7 @@ public class WebSecurityConfig {
                         configurer.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(registry ->
                         registry.requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                                .requestMatchers(HttpMethod.POST, "authentication/**").anonymous()
+                                .requestMatchers(HttpMethod.POST, "/authentication/**", "/authentication/signup", "/authentication/login").anonymous()
                                 .requestMatchers("/ws/**").permitAll()
                                 .requestMatchers("/topic/**").permitAll()
                                 .requestMatchers(SWAGGER_UI_RESOURCES).permitAll()
@@ -53,8 +53,11 @@ public class WebSecurityConfig {
         return new WebMvcConfigurer() {
             @Override
             public void addCorsMappings(CorsRegistry registry) {
-                registry.addMapping("/**").allowedOrigins("http://localhost:5173");
+                registry.addMapping("/").allowedOrigins("http://localhost:5173")
+                        .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
+                        .allowedHeaders("*") // Allow all headers
+                        .allowCredentials(true); // Allow cookies or Authorization headers
             }
-        };
+       };
     }
 }

@@ -1,6 +1,7 @@
 package org.example.danceacademy.controller;
 
 import org.example.danceacademy.business.AuthenticationService;
+import org.example.danceacademy.business.exception.InvalidMembershipException;
 import org.example.danceacademy.domain.User;
 import org.example.danceacademy.business.exception.InvalidCredentialsException;
 import org.example.danceacademy.controller.converters.UserConverter;
@@ -9,6 +10,7 @@ import org.example.danceacademy.controller.dto.LoginDTO;
 import org.example.danceacademy.controller.dto.RegisterDTO;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.example.danceacademy.domain.UserRole;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -38,9 +40,10 @@ public class AuthenticationController {
     public ResponseEntity<AuthResponse> signup(@RequestBody @Valid RegisterDTO registerDTO) {
         try {
             User user = UserConverter.convertFromRegisterDTOToUser(registerDTO);
+            user.setUserRole(UserRole.STUDENT);
             AuthResponse response = authService.signup(user, registerDTO.getMembershipId());
             return ResponseEntity.ok(response);
-        } catch (InvalidCredentialsException e) {
+        } catch (InvalidCredentialsException | InvalidMembershipException e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(null);
         }
     }

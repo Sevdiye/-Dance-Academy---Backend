@@ -37,7 +37,6 @@ public final class UserConverter {
                 .lastName(dto.getLastName())
                 .email(dto.getEmail())
                 .password(dto.getPassword())
-                .userRole(UserRole.STUDENT)
                 .build();
 
     }
