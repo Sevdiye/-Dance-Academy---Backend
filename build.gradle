@@ -75,8 +75,9 @@ dependencies {
 }
 
 tasks.named('test') {
-	useJUnitPlatform ()
-	finalizedBy jacocoTestReport
+	useJUnitPlatform {
+		includeTags 'unit', 'integration'
+	}
 }
 
 sonar {
@@ -90,37 +91,15 @@ sonar {
 
 
 jacocoTestReport {
-	dependsOn test
-
+	executionData fileTree(dir: "$buildDir", includes: [
+			"jacoco/unitTest.exec",
+			"jacoco/integrationTest.exec"
+	])
 	reports {
 		xml.required = true
-		csv.required = false
-		html.outputLocation = layout.buildDirectory.dir('jacocoHtml')
+		html.required = true
 	}
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 // Task for Unit Tests
 tasks.register('unitTest', Test) {
@@ -141,3 +120,22 @@ tasks.register('integrationTest', Test) {
 	testClassesDirs = sourceSets.test.output.classesDirs
 	classpath = sourceSets.test.runtimeClasspath
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

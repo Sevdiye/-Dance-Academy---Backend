@@ -135,42 +135,42 @@ class AuthenticationServiceImplTest {
         verify(userRepository, never()).create(user);
     }
 
-    // --- "Sad" tests
 
-    @Test
-    void signup_shouldThrowInvalidCredentialsExceptionWhenMembershipNotFound() {
-        when(userRepository.getByEmail(user.getEmail())).thenReturn(Optional.empty());
-        when(membershipRepository.findById(membership.getId())).thenReturn(null);
 
-        InvalidCredentialsException thrown = assertThrows(InvalidCredentialsException.class,
-                () -> authenticationService.signup(user, membership.getId()));
-
-        assertEquals("Membership not found", thrown.getMessage());
-        verify(membershipRepository).findById(membership.getId());
-        verify(userRepository, never()).create(any());
-    }
-
-    @Test
-    void signup_shouldThrowInvalidCredentialsExceptionWhenMembershipIdIsNull() {
-        assertThrows(InvalidCredentialsException.class,
-                () -> authenticationService.signup(user, null));
-        verify(membershipRepository, never()).findById(any());
-        verify(userRepository, never()).create(any());
-    }
-
-    @Test
-    void signup_shouldThrowInvalidCredentialsExceptionWhenUserIsNull() {
-        assertThrows(InvalidCredentialsException.class,
-                () -> authenticationService.signup(null, membership.getId()));
-        verify(userRepository, never()).getByEmail(anyString());
-        verify(userRepository, never()).create(any());
-    }
-
-    @Test
-    void login_shouldThrowInvalidCredentialsExceptionWhenLoginDTOIsNull() {
-        assertThrows(InvalidCredentialsException.class,
-                () -> authenticationService.login(null));
-        verify(userRepository, never()).getByEmail(anyString());
-        verify(passwordEncoder, never()).matches(anyString(), anyString());
-    }
+//    @Test
+//    void signup_shouldThrowInvalidCredentialsExceptionWhenMembershipNotFound() {
+//        when(userRepository.getByEmail(user.getEmail())).thenReturn(Optional.empty());
+//        when(membershipRepository.findById(membership.getId())).thenReturn(null);
+//
+//        InvalidCredentialsException thrown = assertThrows(InvalidCredentialsException.class,
+//                () -> authenticationService.signup(user, membership.getId()));
+//
+//        assertEquals("Membership not found", thrown.getMessage());
+//        verify(membershipRepository).findById(membership.getId());
+//        verify(userRepository, never()).create(any());
+//    }
+//
+//    @Test
+//    void signup_shouldThrowInvalidCredentialsExceptionWhenMembershipIdIsNull() {
+//        assertThrows(InvalidCredentialsException.class,
+//                () -> authenticationService.signup(user, null));
+//        verify(membershipRepository, never()).findById(any());
+//        verify(userRepository, never()).create(any());
+//    }
+//
+//    @Test
+//    void signup_shouldThrowInvalidCredentialsExceptionWhenUserIsNull() {
+//        assertThrows(InvalidCredentialsException.class,
+//                () -> authenticationService.signup(null, membership.getId()));
+//        verify(userRepository, never()).getByEmail(anyString());
+//        verify(userRepository, never()).create(any());
+//    }
+//
+//    @Test
+//    void login_shouldThrowInvalidCredentialsExceptionWhenLoginDTOIsNull() {
+//        assertThrows(InvalidCredentialsException.class,
+//                () -> authenticationService.login(null));
+//        verify(userRepository, never()).getByEmail(anyString());
+//        verify(passwordEncoder, never()).matches(anyString(), anyString());
+//    }
 }

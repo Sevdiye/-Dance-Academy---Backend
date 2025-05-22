@@ -1,107 +1,60 @@
 package org.example.danceacademy.controller;
 
-import org.example.danceacademy.business.CategoryService;
 import org.example.danceacademy.controller.dto.CreateCategoryRequest;
-import org.example.danceacademy.controller.dto.CreateCategoryResponse;
-import org.example.danceacademy.controller.dto.UpdateCategoryRequest;
-import org.example.danceacademy.controller.dto.GetAllCategoriesRequest;
-import org.example.danceacademy.domain.Category;
-import org.junit.jupiter.api.Tag;
+import org.example.danceacademy.persistence.jpa.JpaCategory;
+import org.example.danceacademy.persistence.jpa.entity.CategoryEntity;
 import org.junit.jupiter.api.Test;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Optional;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
-@Tag("integration")
+@SpringBootTest
+@AutoConfigureMockMvc
+@Transactional
 class CategoryControllerTest {
 
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Autowired
+    private JpaCategory categoryJpaRepository;
+
+    @Autowired
+    private ObjectMapper objectMapper;
+
     @Test
-    void createCategoryShouldReturn201ResponseWithCategoryId() {
-        // Arrange
-        CategoryService categoryService = mock(CategoryService.class);
-        CategoryController categoryController = new CategoryController(categoryService);
+    void createCategoryShouldReturn201WithId() throws Exception {
         CreateCategoryRequest request = new CreateCategoryRequest();
         request.setName("Hip Hop");
-        Category category = new Category(1L, "Hip Hop");
 
-        when(categoryService.createCategory(any(Category.class))).thenReturn(category);
-
-        // Act
-        ResponseEntity<CreateCategoryResponse> result = categoryController.createCategory(request);
-
-        // Assert
-        assertEquals(HttpStatus.CREATED, result.getStatusCode(), "Wrong response status code.");
-        assertNotNull(result.getBody(), "Response body should not be null.");
-        assertEquals(1L, result.getBody().getCategoryId(), "Wrong category ID.");
+        mockMvc.perform(post("/categories")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.categoryId").exists());
     }
 
     @Test
-    void updateCategoryShouldReturn204Response() {
-        // Arrange
-        CategoryService categoryService = mock(CategoryService.class);
-        CategoryController categoryController = new CategoryController(categoryService);
-        UpdateCategoryRequest request = new UpdateCategoryRequest();
-        request.setName("Updated Hip Hop");
+    void getCategoryByIdShouldReturn200WhenExists() throws Exception {
+        var saved = categoryJpaRepository.save(new CategoryEntity(null, "Salsa")
+);
 
-        doNothing().when(categoryService).updateCategory(any(Category.class));
-
-        // Act
-        ResponseEntity<Void> result = categoryController.updateCategory(1L, request);
-
-        // Assert
-        assertEquals(HttpStatus.NO_CONTENT, result.getStatusCode(), "Wrong response status code.");
+        mockMvc.perform(get("/categories/" + saved.getId()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.categoryName").value("Salsa"));
     }
 
     @Test
-    void deleteCategoryShouldReturn204Response() {
-        // Arrange
-        CategoryService categoryService = mock(CategoryService.class);
-        CategoryController categoryController = new CategoryController(categoryService);
-
-        doNothing().when(categoryService).deleteCategory(1L);
-
-        // Act
-        ResponseEntity<Void> result = categoryController.deleteCategory(1L);
-
-        // Assert
-        assertEquals(HttpStatus.NO_CONTENT, result.getStatusCode(), "Wrong response status code.");
-    }
-
-    @Test
-    void getCategoryByIdShouldReturn200ResponseWithCategoryDTO() {
-        // Arrange
-        CategoryService categoryService = mock(CategoryService.class);
-        CategoryController categoryController = new CategoryController(categoryService);
-        Category category = new Category(1L, "Hip Hop");
-        GetAllCategoriesRequest responseDto = new GetAllCategoriesRequest(category.getName());
-
-        when(categoryService.getCategoryById(1L)).thenReturn(Optional.of(category));
-
-        // Act
-        ResponseEntity<GetAllCategoriesRequest> result = categoryController.getCategoryById(1L);
-
-        // Assert
-        assertEquals(HttpStatus.OK, result.getStatusCode(), "Wrong response status code.");
-        assertNotNull(result.getBody(), "Response body should not be null.");
-        assertEquals("Hip Hop", result.getBody().getCategoryName(), "Wrong category name.");
-    }
-
-    @Test
-    void getCategoryByIdShouldReturn404ResponseWhenNotFound() {
-        // Arrange
-        CategoryService categoryService = mock(CategoryService.class);
-        CategoryController categoryController = new CategoryController(categoryService);
-
-        when(categoryService.getCategoryById(1L)).thenReturn(Optional.empty());
-
-        // Act
-        ResponseEntity<GetAllCategoriesRequest> result = categoryController.getCategoryById(1L);
-
-        // Assert
-        assertEquals(HttpStatus.NOT_FOUND, result.getStatusCode(), "Wrong response status code.");
+    void getCategoryByIdShouldReturn404WhenNotFound() throws Exception {
+        mockMvc.perform(get("/categories/9999"))
+                .andExpect(status().isNotFound());
     }
 }

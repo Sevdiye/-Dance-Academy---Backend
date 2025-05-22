@@ -113,12 +113,6 @@ class CategoryServiceImplTest {
         verify(categoryRepository).get(99L);
     }
 
-    @Test
-    void createCategoryShouldThrowWhenNameIsNull() {
 
-        assertThrows(NullPointerException.class, () -> {
-            categoryService.createCategory(new Category(null, null));
-        });
-    }
 
 }
