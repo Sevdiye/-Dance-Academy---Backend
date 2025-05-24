@@ -3,6 +3,7 @@ package org.example.danceacademy.controller;
 import org.example.danceacademy.controller.dto.membership.CreateMembershipRequest;
 import org.example.danceacademy.controller.dto.membership.CreateMembershipResponse;
 import org.example.danceacademy.controller.dto.membership.GetAllMembershipsResponse;
+import org.example.danceacademy.controller.dto.membership.UpdateMembershipRequest;
 import org.example.danceacademy.business.MembershipService;
 import org.example.danceacademy.controller.converters.MembershipConverter;
 import org.example.danceacademy.domain.Membership;
@@ -31,13 +32,13 @@ public class MembershipController {
                 .body(MembershipConverter.toCreateResponse(createdMembership));
     }
 
-//    @PutMapping("/{id}")
-//    public ResponseEntity<Void> updateMembership(@PathVariable Long id, @RequestBody UpdateMembershipRequest request) {
-//        Membership membership = MembershipConverter.fromUpdateRequest(request);
-//        membership.setId(id);
-//        membershipService.updateMembership(membership);
-//        return ResponseEntity.noContent().build();
-//    }
+    @PutMapping("/{id}")
+    public ResponseEntity<Void> updateMembership(@PathVariable Long id, @RequestBody UpdateMembershipRequest request) {
+        Membership membership = MembershipConverter.fromUpdateRequest(request);
+        membership.setId(id);
+        membershipService.updateMembership(id, membership);
+        return ResponseEntity.noContent().build();
+    }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteMembership(@PathVariable Long id) {
@@ -54,11 +55,4 @@ public class MembershipController {
         return ResponseEntity.ok(response);
     }
 
-//    @GetMapping("/{id}")
-//    public ResponseEntity<GetAllMembershipsResponse> getMembershipById(@PathVariable Long id) {
-//        Optional<Membership> membership = membershipService.getMembershipById(id);
-//        return membership
-//                .map(m -> ResponseEntity.ok(MembershipConverter.toGetAllResponse(m)))
-//                .orElseGet(() -> ResponseEntity.notFound().<GetAllMembershipsResponse>build());
-//    }
 }
