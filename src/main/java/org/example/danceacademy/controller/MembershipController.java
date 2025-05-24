@@ -1,9 +1,8 @@
 package org.example.danceacademy.controller;
 
-import org.example.danceacademy.controller.dto.CreateMembershipRequest;
-import org.example.danceacademy.controller.dto.UpdateMembershipRequest;
-import org.example.danceacademy.controller.dto.CreateMembershipResponse;
-import org.example.danceacademy.controller.dto.GetAllMembershipsResponse;
+import org.example.danceacademy.controller.dto.membership.CreateMembershipRequest;
+import org.example.danceacademy.controller.dto.membership.CreateMembershipResponse;
+import org.example.danceacademy.controller.dto.membership.GetAllMembershipsResponse;
 import org.example.danceacademy.business.MembershipService;
 import org.example.danceacademy.controller.converters.MembershipConverter;
 import org.example.danceacademy.domain.Membership;
@@ -12,7 +11,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
 @RestController

@@ -1,4 +1,52 @@
 package org.example.danceacademy.controller;
 
+import lombok.RequiredArgsConstructor;
+import org.example.danceacademy.business.BookingService;
+import org.example.danceacademy.controller.converters.BookingConverter;
+import org.example.danceacademy.controller.dto.booking.*;
+import org.example.danceacademy.domain.Booking;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/bookings")
+@RequiredArgsConstructor
 public class BookingController {
+
+    private final BookingService bookingService;
+
+    @PostMapping
+    public ResponseEntity<CreateBookingResponse> createBooking(@RequestBody CreateBookingRequest request) {
+        Booking booking = BookingConverter.createRequestToBooking(request);
+        Booking created = bookingService.create(booking);
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(BookingConverter.bookingToCreateResponse(created));
+    }
+
+    @PutMapping("/cancel")
+    public ResponseEntity<Void> cancelBooking(@RequestBody CancelBookingRequest request) {
+        bookingService.cancel(request.getBookingId());
+        return ResponseEntity.noContent().build();
+    }
+
+    @PutMapping("/update-time")
+    public ResponseEntity<Void> updateBookingTime(@RequestBody UpdateBookingTimeRequest request) {
+        bookingService.updateBookingTime(request.getBookingId(), request.getNewBookingDate());
+        return ResponseEntity.noContent().build();
+    }
+    @GetMapping("/{id}")
+    public ResponseEntity<GetBookingByIdResponse> getBookingById(@PathVariable Long id) {
+        Booking booking = bookingService.getById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Booking not found"));
+        return ResponseEntity.ok(BookingConverter.bookingToGetByIdResponse(booking));
+    }
+
+    @GetMapping
+    public ResponseEntity<List<GetAllBookingsResponse>> getAllBookings() {
+        List<Booking> bookings = bookingService.getAll();
+        return ResponseEntity.ok(BookingConverter.bookingsToGetAllResponse(bookings));
+    }
 }

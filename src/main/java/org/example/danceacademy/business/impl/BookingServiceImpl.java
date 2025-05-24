@@ -1,4 +1,64 @@
 package org.example.danceacademy.business.impl;
 
-public class BookingServiceImpl {
+import lombok.RequiredArgsConstructor;
+import org.example.danceacademy.business.BookingService;
+import org.example.danceacademy.domain.Booking;
+import org.example.danceacademy.domain.BookingStatus;
+import org.example.danceacademy.persistence.BookingRepository;
+import org.springframework.stereotype.Service;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
+
+@Service
+@RequiredArgsConstructor
+public class BookingServiceImpl implements BookingService {
+
+    private final BookingRepository bookingRepository;
+
+    @Override
+    public Booking create(Booking booking) {
+        booking.setBookingStatus(BookingStatus.CONFIRMED);
+        return bookingRepository.create(booking);
+    }
+
+    @Override
+    public Booking update(Booking booking) {
+        return bookingRepository.update(booking.getId(), booking);
+    }
+
+    @Override
+    public void cancel(Long bookingId) {
+        Optional<Booking> bookingOpt = bookingRepository.findById(bookingId);
+        if (bookingOpt.isPresent()) {
+            Booking booking = bookingOpt.get();
+            booking.setBookingStatus(BookingStatus.CANCELLED);
+            bookingRepository.update(booking.getId(), booking);
+        } else {
+            throw new IllegalArgumentException("Booking not found");
+        }
+    }
+
+    @Override
+    public Booking updateBookingTime(Long bookingId, LocalDateTime newBookingTime) {
+        Optional<Booking> bookingOpt = bookingRepository.findById(bookingId);
+        if (bookingOpt.isPresent()) {
+            Booking booking = bookingOpt.get();
+            booking.setBookingDate(newBookingTime);
+            return bookingRepository.update(bookingId, booking);
+        } else {
+            throw new IllegalArgumentException("Booking not found");
+        }
+    }
+
+    @Override
+    public Optional<Booking> getById(Long id) {
+        return bookingRepository.findById(id);
+    }
+
+    @Override
+    public List<Booking> getAll() {
+        return bookingRepository.findAll();
+    }
 }

@@ -1,8 +1,8 @@
 package org.example.danceacademy.controller.converters;
 
-import org.example.danceacademy.controller.dto.CreateMembershipRequest;
-import org.example.danceacademy.controller.dto.CreateMembershipResponse;
-import org.example.danceacademy.controller.dto.GetAllMembershipsResponse;
+import org.example.danceacademy.controller.dto.membership.CreateMembershipRequest;
+import org.example.danceacademy.controller.dto.membership.CreateMembershipResponse;
+import org.example.danceacademy.controller.dto.membership.GetAllMembershipsResponse;
 import org.example.danceacademy.domain.Membership;
 
 public class MembershipConverter {

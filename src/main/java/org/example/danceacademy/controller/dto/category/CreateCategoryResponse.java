@@ -1,4 +1,4 @@
-package org.example.danceacademy.controller.dto;
+package org.example.danceacademy.controller.dto.category;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;

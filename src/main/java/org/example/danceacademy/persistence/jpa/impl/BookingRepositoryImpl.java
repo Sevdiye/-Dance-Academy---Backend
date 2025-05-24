@@ -1,4 +1,51 @@
 package org.example.danceacademy.persistence.jpa.impl;
 
-public class BookingRepositoryImpl {
+import org.example.danceacademy.domain.Booking;
+import org.example.danceacademy.persistence.BookingRepository;
+import org.example.danceacademy.persistence.jpa.JpaBooking;
+import org.example.danceacademy.persistence.jpa.converters.BookingEntityConverter;
+import org.example.danceacademy.persistence.jpa.entity.BookingEntity;
+import org.springframework.stereotype.Repository;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
+
+@Repository
+public class BookingRepositoryImpl implements BookingRepository {
+
+    private final JpaBooking jpaBooking;
+
+    public BookingRepositoryImpl(JpaBooking jpaBooking) {
+        this.jpaBooking = jpaBooking;
+    }
+
+    @Override
+    public Booking create(Booking booking) {
+        BookingEntity entity = BookingEntityConverter.domainToEntity(booking);
+        BookingEntity saved = jpaBooking.save(entity);
+        return BookingEntityConverter.entityToDomain(saved);
+    }
+
+    @Override
+    public Booking update(Long id, Booking booking) {
+        BookingEntity entity = BookingEntityConverter.domainToEntity(booking);
+        entity.setId(id);
+        BookingEntity updated = jpaBooking.save(entity);
+        return BookingEntityConverter.entityToDomain(updated);
+    }
+
+    @Override
+    public Optional<Booking> findById(Long id) {
+        return jpaBooking.findById(id)
+                .map(BookingEntityConverter::entityToDomain);
+    }
+
+    @Override
+    public List<Booking> findAll() {
+        return jpaBooking.findAll()
+                .stream()
+                .map(BookingEntityConverter::entityToDomain)
+                .collect(Collectors.toList());
+    }
 }

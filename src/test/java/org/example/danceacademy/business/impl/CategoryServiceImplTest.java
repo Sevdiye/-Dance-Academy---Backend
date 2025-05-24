@@ -1,7 +1,7 @@
 package org.example.danceacademy.business.impl;
 
-import org.example.danceacademy.controller.dto.CreateCategoryRequest;
-import org.example.danceacademy.controller.dto.UpdateCategoryRequest;
+import org.example.danceacademy.controller.dto.category.CreateCategoryRequest;
+import org.example.danceacademy.controller.dto.category.UpdateCategoryRequest;
 import org.example.danceacademy.domain.Category;
 import org.example.danceacademy.persistence.CategoryRepository;
 import org.junit.jupiter.api.Tag;

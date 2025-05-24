@@ -1,6 +1,6 @@
 package org.example.danceacademy.controller;
 
-import org.example.danceacademy.controller.dto.CreateCategoryRequest;
+import org.example.danceacademy.controller.dto.category.CreateCategoryRequest;
 import org.example.danceacademy.persistence.jpa.JpaCategory;
 import org.example.danceacademy.persistence.jpa.entity.CategoryEntity;
 import org.junit.jupiter.api.Tag;

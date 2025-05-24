@@ -1,9 +1,9 @@
 package org.example.danceacademy.controller;
 
-import org.example.danceacademy.controller.dto.CreateCategoryRequest;
-import org.example.danceacademy.controller.dto.UpdateCategoryRequest;
-import org.example.danceacademy.controller.dto.CreateCategoryResponse;
-import org.example.danceacademy.controller.dto.GetAllCategoriesRequest;
+import org.example.danceacademy.controller.dto.category.CreateCategoryRequest;
+import org.example.danceacademy.controller.dto.category.UpdateCategoryRequest;
+import org.example.danceacademy.controller.dto.category.CreateCategoryResponse;
+import org.example.danceacademy.controller.dto.category.GetAllCategoriesRequest;
 import org.example.danceacademy.business.CategoryService;
 import org.example.danceacademy.controller.converters.CategoryConverter;
 import org.example.danceacademy.domain.Category;
