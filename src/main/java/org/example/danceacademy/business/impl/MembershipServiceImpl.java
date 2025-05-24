@@ -16,7 +16,7 @@ public class MembershipServiceImpl implements MembershipService {
 
     @Override
     public Membership createMembership(Membership membership) {
-        return membershipRepository.save(membership);
+        return membershipRepository.create(membership);
     }
 
     @Override

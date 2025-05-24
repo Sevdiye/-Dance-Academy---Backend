@@ -38,13 +38,13 @@ class MembershipServiceImplTest {
 
     @Test
     void createMembership_shouldReturnCreatedMembership() {
-        when(membershipRepository.save(basicMembership)).thenReturn(basicMembership);
+        when(membershipRepository.create(basicMembership)).thenReturn(basicMembership);
 
         Membership result = membershipService.createMembership(basicMembership);
 
         assertNotNull(result);
         assertEquals(basicMembership.getName(), result.getName());
-        verify(membershipRepository).save(basicMembership);
+        verify(membershipRepository).create(basicMembership);
     }
 
     @Test

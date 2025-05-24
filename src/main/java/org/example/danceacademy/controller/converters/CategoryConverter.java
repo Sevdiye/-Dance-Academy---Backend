@@ -17,7 +17,5 @@ public final class CategoryConverter {
         return new Category(request.getId(), request.getName());
     }
 
-    public static GetAllCategoriesRequest categoryToGetAllCategoriesRequest(Category category) {
-        return new GetAllCategoriesRequest(category.getName());
-    }
+
 }

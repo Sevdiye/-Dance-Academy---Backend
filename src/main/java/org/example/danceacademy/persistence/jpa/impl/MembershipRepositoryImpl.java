@@ -17,7 +17,7 @@ public class MembershipRepositoryImpl implements MembershipRepository {
     private final JpaMembership jpaMembership;
 
     @Override
-    public Membership save(Membership membership) {
+    public Membership create(Membership membership) {
         var entity = MembershipEntityConverter.domainToEntity(membership);
         var savedEntity = jpaMembership.save(entity);
         return MembershipEntityConverter.entityToDomain(savedEntity);
