@@ -10,4 +10,6 @@ public interface BookingRepository {
     Booking update(Long id, Booking booking);
     Optional<Booking> findById(Long id);
     List<Booking> findAll();
+    List<Booking> findByUserId(Long userId);
+
 }

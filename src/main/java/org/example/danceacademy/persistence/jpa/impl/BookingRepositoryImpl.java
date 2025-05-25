@@ -48,4 +48,13 @@ public class BookingRepositoryImpl implements BookingRepository {
                 .map(BookingEntityConverter::entityToDomain)
                 .collect(Collectors.toList());
     }
+    @Override
+    public List<Booking> findByUserId(Long userId) {
+        return jpaBooking.findByUser_Id(userId)
+                .stream()
+                .map(BookingEntityConverter::entityToDomain)
+                .collect(Collectors.toList());
+    }
+
+
 }

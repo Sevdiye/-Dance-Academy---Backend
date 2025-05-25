@@ -13,4 +13,6 @@ public interface BookingService {
     Optional<Booking> getById(Long id);
     List<Booking> getAll();
     Booking updateBookingTime(Long bookingId, LocalDateTime newBookingTime);
+    List<Booking> getBookingsByUserId(Long userId);
+
 }

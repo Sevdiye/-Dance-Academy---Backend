@@ -10,6 +10,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/bookings")
@@ -49,4 +50,13 @@ public class BookingController {
         List<Booking> bookings = bookingService.getAll();
         return ResponseEntity.ok(BookingConverter.bookingsToGetAllResponse(bookings));
     }
+    @GetMapping("/user/{userId}")
+    public ResponseEntity<List<GetAllBookingsResponse>> getBookingsByUserId(@PathVariable Long userId) {
+        List<Booking> bookings = bookingService.getBookingsByUserId(userId);
+        List<GetAllBookingsResponse> responses = BookingConverter.bookingsToGetAllResponse(bookings);
+        return ResponseEntity.ok(responses);
+    }
+
+
+
 }
