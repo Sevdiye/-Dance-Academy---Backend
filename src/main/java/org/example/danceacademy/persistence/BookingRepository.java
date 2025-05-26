@@ -1,6 +1,7 @@
 package org.example.danceacademy.persistence;
 
 import org.example.danceacademy.domain.Booking;
+import org.example.danceacademy.domain.BookingStatus;
 
 import java.util.List;
 import java.util.Optional;
@@ -11,5 +12,6 @@ public interface BookingRepository {
     Optional<Booking> findById(Long id);
     List<Booking> findAll();
     List<Booking> findByUserId(Long userId);
-
+    boolean existsByUserIdAndDanceClassId(Long userId, Long danceClassId);
+    long countByDanceClassIdAndBookingStatus(Long danceClassId, BookingStatus bookingStatus);
 }

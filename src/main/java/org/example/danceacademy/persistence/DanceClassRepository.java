@@ -10,4 +10,6 @@ public interface DanceClassRepository {
     Optional<DanceClass> findById(Long id);
     List<DanceClass> findAll();
     void deleteById(Long id);
+    int getCapacityById(Long id);
+
 }

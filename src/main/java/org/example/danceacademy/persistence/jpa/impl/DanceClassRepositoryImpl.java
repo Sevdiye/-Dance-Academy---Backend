@@ -45,4 +45,11 @@ public class DanceClassRepositoryImpl implements DanceClassRepository {
     public void deleteById(Long id) {
         jpaDanceClass.deleteById(id);
     }
+    @Override
+    public int getCapacityById(Long id) {
+        return jpaDanceClass.findById(id)
+                .map(entity -> entity.getCapacity())
+                .orElseThrow(() -> new RuntimeException("Dance class not found with id: " + id));
+    }
+
 }

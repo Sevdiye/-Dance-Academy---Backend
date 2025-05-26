@@ -1,6 +1,7 @@
 package org.example.danceacademy.persistence.jpa.impl;
 
 import org.example.danceacademy.domain.Booking;
+import org.example.danceacademy.domain.BookingStatus;
 import org.example.danceacademy.persistence.BookingRepository;
 import org.example.danceacademy.persistence.jpa.JpaBooking;
 import org.example.danceacademy.persistence.jpa.converters.BookingEntityConverter;
@@ -55,6 +56,14 @@ public class BookingRepositoryImpl implements BookingRepository {
                 .map(BookingEntityConverter::entityToDomain)
                 .collect(Collectors.toList());
     }
+    @Override
+    public boolean existsByUserIdAndDanceClassId(Long userId, Long danceClassId) {
+        return jpaBooking.existsByUser_IdAndDanceClass_Id(userId, danceClassId);
+    }
 
+    @Override
+    public long countByDanceClassIdAndBookingStatus(Long danceClassId, BookingStatus bookingStatus) {
+        return jpaBooking.countByDanceClass_IdAndBookingStatus(danceClassId, bookingStatus);
+    }
 
 }

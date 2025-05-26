@@ -24,7 +24,6 @@ public class DanceClassServiceImpl implements DanceClassService {
         DanceClass existing = danceClassRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("DanceClass not found"));
 
-        // You can add more update logic here
         existing.setName(updatedClass.getName());
         existing.setStartTime(updatedClass.getStartTime());
         existing.setEndTime(updatedClass.getEndTime());
