@@ -1,5 +1,6 @@
 package org.example.danceacademy.controller;
 
+import jakarta.annotation.security.RolesAllowed;
 import org.example.danceacademy.controller.dto.membership.CreateMembershipRequest;
 import org.example.danceacademy.controller.dto.membership.CreateMembershipResponse;
 import org.example.danceacademy.controller.dto.membership.GetAllMembershipsResponse;
@@ -25,6 +26,7 @@ public class MembershipController {
     }
 
     @PostMapping
+    @RolesAllowed("ADMIN")
     public ResponseEntity<CreateMembershipResponse> createMembership(@RequestBody CreateMembershipRequest request) {
         Membership membership = MembershipConverter.fromCreateRequest(request);
         Membership createdMembership = membershipService.createMembership(membership);
@@ -33,6 +35,7 @@ public class MembershipController {
     }
 
     @PutMapping("/{id}")
+    @RolesAllowed("ADMIN")
     public ResponseEntity<Void> updateMembership(@PathVariable Long id, @RequestBody UpdateMembershipRequest request) {
         Membership membership = MembershipConverter.fromUpdateRequest(request);
         membership.setId(id);
@@ -41,6 +44,7 @@ public class MembershipController {
     }
 
     @DeleteMapping("/{id}")
+    @RolesAllowed("ADMIN")
     public ResponseEntity<Void> deleteMembership(@PathVariable Long id) {
         membershipService.deleteMembership(id);
         return ResponseEntity.noContent().build();

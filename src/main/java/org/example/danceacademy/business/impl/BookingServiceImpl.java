@@ -21,24 +21,22 @@ public class BookingServiceImpl implements BookingService {
     private final BookingRepository bookingRepository;
     private final DanceClassRepository danceClassRepository;
 
+
     @Override
     public Booking create(Booking booking) {
         Long userId = booking.getUser().getId();
         Long danceClassId = booking.getDanceClass().getId();
 
-        // 1. Check for duplicate booking
         if (bookingRepository.existsByUserIdAndDanceClassId(userId, danceClassId)) {
             throw new BookingAlreadyExistsException("User has already booked this class.");
         }
 
-        // 2. Check class capacity
         long confirmedBookings = bookingRepository.countByDanceClassIdAndBookingStatus(danceClassId, BookingStatus.CONFIRMED);
         int classCapacity = danceClassRepository.getCapacityById(danceClassId);
         if (confirmedBookings >= classCapacity) {
             throw new NoAvailableSpotsException("This class is already full.");
         }
 
-        // 3. Proceed with booking
         booking.setBookingStatus(BookingStatus.CONFIRMED);
         return bookingRepository.create(booking);
     }

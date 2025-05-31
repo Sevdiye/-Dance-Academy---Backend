@@ -1,5 +1,6 @@
 package org.example.danceacademy.controller;
 
+import jakarta.annotation.security.RolesAllowed;
 import lombok.RequiredArgsConstructor;
 import org.example.danceacademy.business.DanceClassService;
 import org.example.danceacademy.controller.converters.DanceClassConverter;
@@ -20,13 +21,14 @@ public class DanceClassController {
     private final DanceClassService danceClassService;
 
     @PostMapping
+    @RolesAllowed("ADMIN")
     public ResponseEntity<CreateDanceClassResponse> createDanceClass(@RequestBody CreateDanceClassRequest request) {
         DanceClass danceClass = DanceClassConverter.createRequestToDanceClass(request);
         DanceClass created = danceClassService.create(danceClass);
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(DanceClassConverter.danceClassToCreateResponse(created));
     }
-
+    @RolesAllowed("ADMIN")
     @PutMapping("/{id}")
     public ResponseEntity<Void> updateDanceClass(@PathVariable Long id,
                                                  @RequestBody UpdateDanceClassRequest request) {
@@ -38,6 +40,7 @@ public class DanceClassController {
     }
 
     @DeleteMapping("/{id}")
+    @RolesAllowed("ADMIN")
     public ResponseEntity<Void> deleteDanceClass(@PathVariable Long id) {
         danceClassService.delete(id);
         return ResponseEntity.noContent().build();

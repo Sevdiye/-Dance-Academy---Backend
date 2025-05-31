@@ -1,5 +1,6 @@
 package org.example.danceacademy.controller;
 
+import jakarta.annotation.security.RolesAllowed;
 import lombok.RequiredArgsConstructor;
 import org.example.danceacademy.business.BookingService;
 import org.example.danceacademy.controller.converters.BookingConverter;
@@ -20,19 +21,20 @@ public class BookingController {
     private final BookingService bookingService;
 
     @PostMapping
+    @RolesAllowed("STUDENT")
     public ResponseEntity<CreateBookingResponse> createBooking(@RequestBody CreateBookingRequest request) {
         Booking booking = BookingConverter.createRequestToBooking(request);
         Booking created = bookingService.create(booking);
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(BookingConverter.bookingToCreateResponse(created));
     }
-
+    @RolesAllowed("STUDENT")
     @PutMapping("/cancel")
     public ResponseEntity<Void> cancelBooking(@RequestBody CancelBookingRequest request) {
         bookingService.cancel(request.getBookingId());
         return ResponseEntity.noContent().build();
     }
-
+    @RolesAllowed("STUDENT")
     @PutMapping("/update-time")
     public ResponseEntity<Void> updateBookingTime(@RequestBody UpdateBookingTimeRequest request) {
         bookingService.updateBookingTime(request.getBookingId(), request.getNewBookingDate());

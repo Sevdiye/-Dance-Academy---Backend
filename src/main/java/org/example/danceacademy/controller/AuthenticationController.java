@@ -37,7 +37,7 @@ public class AuthenticationController {
     }
 
     @PostMapping("/signup")
-    public ResponseEntity<AuthResponse> signup(@RequestBody @Valid RegisterDTO registerDTO) {
+    public ResponseEntity<AuthResponse> signup(@RequestBody  RegisterDTO registerDTO) {
         try {
             User user = UserConverter.convertFromRegisterDTOToUser(registerDTO);
             user.setUserRole(UserRole.STUDENT);
