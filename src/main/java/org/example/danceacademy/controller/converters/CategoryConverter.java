@@ -1,14 +1,13 @@
 package org.example.danceacademy.controller.converters;
 
-
 import org.example.danceacademy.domain.Category;
 import org.example.danceacademy.controller.dto.category.*;
 
 public final class CategoryConverter {
+
     private CategoryConverter() {}
 
     public static Category fromCreateRequest(CreateCategoryRequest request) {
-
         return new Category(null, request.getName());
     }
 

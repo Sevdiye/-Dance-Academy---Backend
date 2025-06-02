@@ -48,8 +48,8 @@ public class CategoryController {
     }
 
     @GetMapping
-    public ResponseEntity<List<GetAllCategoriesResponse>> getAllCategories(@RequestParam(required = false) String categoryName) {
-        List<Category> categories = categoryService.getAllCategories(categoryName);
+    public ResponseEntity<List<GetAllCategoriesResponse>> getAllCategories() {
+        List<Category> categories = categoryService.getAllCategories();
         List<GetAllCategoriesResponse> response = categories.stream()
                 .map(CategoryConverter::toGetAllRequest)
                 .collect(Collectors.toList());

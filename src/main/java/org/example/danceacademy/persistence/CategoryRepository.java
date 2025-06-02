@@ -9,7 +9,7 @@ public interface CategoryRepository {
 
     boolean existsByName(String categoryName);
 
-    List<Category> getAll(String categoryName);
+
 
     long create(Category category);
 

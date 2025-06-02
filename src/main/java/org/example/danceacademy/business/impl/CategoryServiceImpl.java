@@ -18,8 +18,8 @@ public class CategoryServiceImpl implements CategoryService {
     }
 
     @Override
-    public List<Category> getAllCategories(String categoryName) {
-        return categoryRepository.getAll(categoryName);
+    public List<Category> getAllCategories() {
+        return categoryRepository.getAll();
     }
 
     @Override

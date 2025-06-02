@@ -27,15 +27,6 @@ public class CategoryRepositoryImpl implements CategoryRepository {
         return jpaCategory.existsByName(categoryName);
     }
 
-    @Override
-    public List<Category> getAll(String categoryName) {
-        List<CategoryEntity> categoryEntities = jpaCategory.findAllByNameContainingIgnoreCase(categoryName);
-        List<Category> categories = new ArrayList<>();
-        for (CategoryEntity entity : categoryEntities) {
-            categories.add(CategoryEntityConverter.entityToDomain(entity));
-        }
-        return categories;
-    }
 
     @Override
     public long create(Category category) {
@@ -55,6 +46,8 @@ public class CategoryRepositoryImpl implements CategoryRepository {
         jpaCategory.deleteById(categoryId);
     }
 
+
+
     @Override
     public List<Category> getAll() {
         List<CategoryEntity> categoryEntities = jpaCategory.findAll();
@@ -64,6 +57,7 @@ public class CategoryRepositoryImpl implements CategoryRepository {
         }
         return categories;
     }
+
 
     @Override
     public Optional<Category> get(long categoryId) {
