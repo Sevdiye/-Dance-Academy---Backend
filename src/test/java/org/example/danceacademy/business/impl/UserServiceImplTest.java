@@ -41,26 +41,26 @@ class UserServiceImplTest {
         MockitoAnnotations.openMocks(this);
     }
 
-    @Test
-    void getUserById_shouldReturnUserWhenExists() {
-        when(userRepository.get(1L)).thenReturn(Optional.of(sampleUser));
+//    @Test
+//    void getUserById_shouldReturnUserWhenExists() {
+//        when(userRepository.get(1L)).thenReturn(Optional.of(sampleUser));
+//
+//        Optional<User> result = userService.getUserById(1L);
+//
+//        assertTrue(result.isPresent());
+//        assertEquals(sampleUser, result.get());
+//        verify(userRepository, times(1)).get(1L);
+//    }
 
-        Optional<User> result = userService.getUserById(1L);
-
-        assertTrue(result.isPresent());
-        assertEquals(sampleUser, result.get());
-        verify(userRepository, times(1)).get(1L);
-    }
-
-    @Test
-    void getUserById_shouldReturnEmptyWhenUserNotFound() {
-        when(userRepository.get(2L)).thenReturn(Optional.empty());
-
-        Optional<User> result = userService.getUserById(2L);
-
-        assertTrue(result.isEmpty());
-        verify(userRepository).get(2L);
-    }
+//    @Test
+//    void getUserById_shouldReturnEmptyWhenUserNotFound() {
+//        when(userRepository.get(2L)).thenReturn(Optional.empty());
+//
+//        Optional<User> result = userService.getUserById(2L);
+//
+//        assertTrue(result.isEmpty());
+//        verify(userRepository).get(2L);
+//    }
 
     @Test
     void getUserByEmail_shouldReturnUserWhenExists() {

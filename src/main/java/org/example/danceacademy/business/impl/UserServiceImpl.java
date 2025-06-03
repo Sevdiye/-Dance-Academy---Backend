@@ -1,26 +1,34 @@
 package org.example.danceacademy.business.impl;
 
+import lombok.AllArgsConstructor;
 import org.example.danceacademy.business.UserService;
+import org.example.danceacademy.business.exception.UnauthorizedDataAccessException;
+import org.example.danceacademy.configuration.security.token.AccessToken;
 import org.example.danceacademy.domain.User;
 import org.example.danceacademy.persistence.UserRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 @Service
+@AllArgsConstructor
 public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
+    private final AccessToken requestAccessToken;
 
-    public UserServiceImpl(UserRepository userRepository) {
-        this.userRepository = userRepository;
-    }
 
     @Override
-    public Optional<User> getUserById(Long userId) {
+    public Optional<User> getUserById(Long userId) throws UnauthorizedDataAccessException {
+        if (!Objects.equals(requestAccessToken.getUserId(), userId)) {
+            throw new UnauthorizedDataAccessException();
+        }
+
         return userRepository.get(userId);
     }
+
 
     @Override
     public Optional<User> getUserByEmail(String email) {

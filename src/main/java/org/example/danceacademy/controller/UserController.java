@@ -1,6 +1,7 @@
 package org.example.danceacademy.controller;
 
 import org.example.danceacademy.business.UserService;
+import org.example.danceacademy.business.exception.UnauthorizedDataAccessException;
 import org.example.danceacademy.controller.dto.CreateUserRequest;
 import org.example.danceacademy.controller.dto.CreateUserResponse;
 import org.example.danceacademy.controller.dto.user.GetAllUsersResponse;
@@ -56,9 +57,15 @@ public class UserController {
 
     @GetMapping("/{id}")
     public ResponseEntity<GetAllUsersResponse> getUserById(@PathVariable Long id) {
-        Optional<User> user = userService.getUserById(id);
-        return user
-                .map(u -> ResponseEntity.ok(new GetAllUsersResponse(u.getId(), u.getFirstName(), u.getLastName(), u.getEmail())))
-                .orElseGet(() -> ResponseEntity.notFound().build());
+
+        try {
+            Optional<User> user = userService.getUserById(id);
+            return user
+                    .map(u -> ResponseEntity.ok(new GetAllUsersResponse(u.getId(), u.getFirstName(), u.getLastName(), u.getEmail())))
+                    .orElseGet(() -> ResponseEntity.notFound().build());
+        }catch (UnauthorizedDataAccessException e) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
+
     }
 }
