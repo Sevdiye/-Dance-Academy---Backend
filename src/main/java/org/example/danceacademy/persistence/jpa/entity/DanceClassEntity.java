@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.example.danceacademy.domain.DanceClassStatus;
 
 import java.time.LocalDateTime;
 
@@ -33,4 +34,9 @@ public class DanceClassEntity {
     @ManyToOne
     @JoinColumn(name = "category_id", nullable = false)
     private CategoryEntity category;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private DanceClassStatus status;
+
 }

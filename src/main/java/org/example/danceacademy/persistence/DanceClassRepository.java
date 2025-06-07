@@ -9,7 +9,7 @@ public interface DanceClassRepository {
     DanceClass create(DanceClass danceClass);
     Optional<DanceClass> findById(Long id);
     List<DanceClass> findAll();
-    void deleteById(Long id);
+    void cancel(Long id);
     int getCapacityById(Long id);
 
 }

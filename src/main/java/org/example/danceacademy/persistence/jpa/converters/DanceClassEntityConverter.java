@@ -14,7 +14,8 @@ public class DanceClassEntityConverter {
                 domain.getStartTime(),
                 domain.getEndTime(),
                 domain.getCapacity(),
-                categoryEntity
+                categoryEntity,
+                domain.getStatus()
         );
     }
 
@@ -28,7 +29,8 @@ public class DanceClassEntityConverter {
                 new Category(
                         entity.getCategory().getId(),
                         entity.getCategory().getName()
-                )
+                ),
+                entity.getStatus()
         );
     }
 }

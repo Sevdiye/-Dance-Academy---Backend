@@ -40,13 +40,14 @@ public class DanceClassController {
 
         return ResponseEntity.noContent().build();
     }
-
-    @DeleteMapping("/{id}")
     @RolesAllowed("ADMIN")
-    public ResponseEntity<Void> deleteDanceClass(@PathVariable Long id) {
-        danceClassService.delete(id);
+    @PutMapping("/{id}/cancel")
+    public ResponseEntity<Void> cancelDanceClass(@PathVariable Long id) {
+        danceClassService.cancel(id);
+        //notificationService.notifyCancellation(id);
         return ResponseEntity.noContent().build();
     }
+
 
     @GetMapping
     public ResponseEntity<List<GetAllDanceClassesResponse>> getAllDanceClasses() {

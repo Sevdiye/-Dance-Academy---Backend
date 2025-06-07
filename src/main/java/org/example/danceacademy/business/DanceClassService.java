@@ -9,5 +9,5 @@ public interface DanceClassService {
     DanceClass update(Long id, DanceClass updatedClass);
     List<DanceClass> getAll();
     DanceClass getById(Long id);
-    void delete(Long id);
+    void cancel(Long id);
 }

@@ -3,6 +3,7 @@ package org.example.danceacademy.controller.converters;
 import org.example.danceacademy.controller.dto.danceClass.*;
 import org.example.danceacademy.domain.Category;
 import org.example.danceacademy.domain.DanceClass;
+import org.example.danceacademy.domain.DanceClassStatus;
 
 public final class DanceClassConverter {
 
@@ -16,7 +17,8 @@ public final class DanceClassConverter {
                 request.getStartTime(),
                 request.getEndTime(),
                 request.getCapacity(),
-                new Category(request.getCategoryId(), null) // only ID needed for creation
+                new Category(request.getCategoryId(), null),
+                DanceClassStatus.SCHEDULED
         );
     }
 
@@ -28,7 +30,8 @@ public final class DanceClassConverter {
                 danceClass.getEndTime(),
                 danceClass.getCapacity(),
                 danceClass.getCategory().getId(),
-                danceClass.getCategory().getName()
+                danceClass.getCategory().getName(),
+                danceClass.getStatus()
         );
     }
 
@@ -39,7 +42,8 @@ public final class DanceClassConverter {
                 request.getStartTime(),
                 request.getEndTime(),
                 request.getCapacity(),
-                new Category(request.getCategoryId(), null)
+                new Category(request.getCategoryId(), null),
+                request.getStatus()
         );
     }
 
@@ -51,7 +55,8 @@ public final class DanceClassConverter {
                 danceClass.getEndTime(),
                 danceClass.getCapacity(),
                 danceClass.getCategory().getId(),
-                danceClass.getCategory().getName()
+                danceClass.getCategory().getName(),
+                danceClass.getStatus()
         );
     }
 
@@ -63,7 +68,8 @@ public final class DanceClassConverter {
                 danceClass.getEndTime(),
                 danceClass.getCapacity(),
                 danceClass.getCategory().getId(),
-                danceClass.getCategory().getName()
+                danceClass.getCategory().getName(),
+                danceClass.getStatus()
         );
     }
 }

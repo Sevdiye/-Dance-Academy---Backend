@@ -15,4 +15,5 @@ public class DanceClass {
     private LocalDateTime endTime;
     private int capacity;
     private Category category;
+    private DanceClassStatus status;
 }

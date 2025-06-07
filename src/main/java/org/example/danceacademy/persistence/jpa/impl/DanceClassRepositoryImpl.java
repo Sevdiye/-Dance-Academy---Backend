@@ -2,6 +2,7 @@ package org.example.danceacademy.persistence.jpa.impl;
 
 import lombok.RequiredArgsConstructor;
 import org.example.danceacademy.domain.DanceClass;
+import org.example.danceacademy.domain.DanceClassStatus;
 import org.example.danceacademy.persistence.DanceClassRepository;
 import org.example.danceacademy.persistence.jpa.JpaDanceClass;
 import org.example.danceacademy.persistence.jpa.JpaCategory;
@@ -42,9 +43,17 @@ public class DanceClassRepositoryImpl implements DanceClassRepository {
     }
 
     @Override
-    public void deleteById(Long id) {
-        jpaDanceClass.deleteById(id);
+    public void cancel(Long id) {
+        var optionalEntity = jpaDanceClass.findById(id);
+        if (optionalEntity.isEmpty()) {
+            throw new RuntimeException("Dance class not found with id: " + id);
+        }
+
+        var entity = optionalEntity.get();
+        entity.setStatus(DanceClassStatus.CANCELLED);
+        jpaDanceClass.save(entity);
     }
+
     @Override
     public int getCapacityById(Long id) {
         return jpaDanceClass.findById(id)

@@ -3,6 +3,7 @@ package org.example.danceacademy.business.impl;
 import lombok.RequiredArgsConstructor;
 import org.example.danceacademy.business.DanceClassService;
 import org.example.danceacademy.domain.DanceClass;
+import org.example.danceacademy.domain.DanceClassStatus;
 import org.example.danceacademy.persistence.DanceClassRepository;
 import org.springframework.stereotype.Service;
 
@@ -45,7 +46,8 @@ public class DanceClassServiceImpl implements DanceClassService {
     }
 
     @Override
-    public void delete(Long id) {
-        danceClassRepository.deleteById(id);
+    public void cancel(Long id) {
+        danceClassRepository.cancel(id);
     }
+
 }

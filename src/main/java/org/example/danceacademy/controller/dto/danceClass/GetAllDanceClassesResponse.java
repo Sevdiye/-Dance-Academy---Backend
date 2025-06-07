@@ -3,6 +3,7 @@ package org.example.danceacademy.controller.dto.danceClass;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.example.danceacademy.domain.DanceClassStatus;
 
 import java.time.LocalDateTime;
 
@@ -17,4 +18,5 @@ public class GetAllDanceClassesResponse {
     private int capacity;
     private Long categoryId;
     private String categoryName;
+    private DanceClassStatus status;
 }

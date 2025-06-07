@@ -19,7 +19,7 @@ public final class BookingConverter {
         return new Booking(
                 null,
                 new User(request.getUserId(), null, null, null, null, null, null), // only ID is needed here
-                new DanceClass(request.getDanceClassId(), null, null, null, 0, null), // only ID needed
+                new DanceClass(request.getDanceClassId(), null, null, null, 0, null,null), // only ID needed
                 LocalDateTime.now(),
                 BookingStatus.CONFIRMED
         );
