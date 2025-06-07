@@ -14,4 +14,6 @@ public interface BookingRepository {
     List<Booking> findByUserId(Long userId);
     boolean existsByUserIdAndDanceClassId(Long userId, Long danceClassId);
     long countByDanceClassIdAndBookingStatus(Long danceClassId, BookingStatus bookingStatus);
+    List<Booking> findByDanceClassId(Long danceClassId);
+
 }

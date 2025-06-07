@@ -10,4 +10,5 @@ public interface DanceClassService {
     List<DanceClass> getAll();
     DanceClass getById(Long id);
     void cancel(Long id);
+
 }

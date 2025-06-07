@@ -14,5 +14,6 @@ public interface BookingService {
     List<Booking> getAll();
     Booking updateBookingTime(Long bookingId, LocalDateTime newBookingTime);
     List<Booking> getBookingsByUserId(Long userId);
+    List<Booking> getBookingsByDanceClassId(Long danceClassId);
 
 }

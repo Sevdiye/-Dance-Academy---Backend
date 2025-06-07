@@ -65,5 +65,12 @@ public class BookingRepositoryImpl implements BookingRepository {
     public long countByDanceClassIdAndBookingStatus(Long danceClassId, BookingStatus bookingStatus) {
         return jpaBooking.countByDanceClass_IdAndBookingStatus(danceClassId, bookingStatus);
     }
+    @Override
+    public List<Booking> findByDanceClassId(Long danceClassId) {
+        return jpaBooking.findByDanceClass_Id(danceClassId)
+                .stream()
+                .map(BookingEntityConverter::entityToDomain)
+                .collect(Collectors.toList());
+    }
 
 }

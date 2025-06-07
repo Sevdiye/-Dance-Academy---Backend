@@ -83,5 +83,9 @@ public class BookingServiceImpl implements BookingService {
     public List<Booking> getBookingsByUserId(Long userId) {
         return bookingRepository.findByUserId(userId);
     }
+    @Override
+    public List<Booking> getBookingsByDanceClassId(Long danceClassId) {
+        return bookingRepository.findByDanceClassId(danceClassId);
+    }
 
 }

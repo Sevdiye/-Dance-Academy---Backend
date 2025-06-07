@@ -10,4 +10,6 @@ public interface JpaBooking extends JpaRepository<BookingEntity, Long> {
     List<BookingEntity> findByUser_Id(Long userId);
     boolean existsByUser_IdAndDanceClass_Id(Long userId, Long danceClassId);
     long countByDanceClass_IdAndBookingStatus(Long danceClassId, BookingStatus bookingStatus);
+    List<BookingEntity> findByDanceClass_Id(Long danceClassId);
+
 }
