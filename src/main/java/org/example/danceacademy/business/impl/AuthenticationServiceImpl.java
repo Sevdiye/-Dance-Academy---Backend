@@ -66,11 +66,10 @@ public class AuthenticationServiceImpl implements AuthenticationService {
     }
 
     private String generateAccessToken(User user) {
-        int userId = user.getId().intValue();
+        Long userId = user.getId();
         String role = user.getUserRole().name();
 
         return accessTokenEncoder.encode(
                 new AccessToken(user.getEmail(), userId, Set.of(role)));
     }
-
 }

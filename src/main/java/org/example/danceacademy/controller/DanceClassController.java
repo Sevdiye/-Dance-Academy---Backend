@@ -3,6 +3,7 @@ package org.example.danceacademy.controller;
 import jakarta.annotation.security.RolesAllowed;
 import lombok.RequiredArgsConstructor;
 import org.example.danceacademy.business.DanceClassService;
+import org.example.danceacademy.business.impl.NotificationService;
 import org.example.danceacademy.controller.converters.DanceClassConverter;
 import org.example.danceacademy.controller.dto.danceClass.*;
 import org.example.danceacademy.domain.DanceClass;
@@ -19,6 +20,7 @@ import java.util.stream.Collectors;
 public class DanceClassController {
 
     private final DanceClassService danceClassService;
+    private final NotificationService notificationService;
 
     @PostMapping
     @RolesAllowed("ADMIN")

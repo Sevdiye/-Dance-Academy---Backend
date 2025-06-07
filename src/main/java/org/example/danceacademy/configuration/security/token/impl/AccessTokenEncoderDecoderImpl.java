@@ -83,7 +83,7 @@ public class AccessTokenEncoderDecoderImpl implements TokenEncoder, TokenDecoder
     private AccessToken createTokenFromClaims(Claims claims) {
         String subject = claims.getSubject();
         List<String> roles = claims.get(CLAIM_ROLES, List.class);
-        Integer userId = claims.get(CLAIM_USER_ID, Integer.class);
+        Long userId = claims.get(CLAIM_USER_ID, Long.class);
 
         return new AccessToken(subject, userId, roles);
     }

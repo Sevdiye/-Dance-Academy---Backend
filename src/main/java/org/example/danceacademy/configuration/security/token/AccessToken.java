@@ -9,10 +9,10 @@ import java.util.Set;
 public class AccessToken {
 
     private String subject;
-    private int userId;
+    private Long userId;
     private final Set<String> roles;
 
-    public AccessToken(String subject, int userId, Collection<String> roles) {
+    public AccessToken(String subject, Long userId, Collection<String> roles) {
         if (subject == null || subject.isEmpty() || subject.isBlank()){
             throw new IllegalArgumentException("Token subject cannot be empty.");
         }
@@ -25,7 +25,7 @@ public class AccessToken {
         return subject;
     }
 
-    public int getUserId() {
+    public Long getUserId() {
         return userId;
     }
 
