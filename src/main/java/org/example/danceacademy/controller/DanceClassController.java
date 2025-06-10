@@ -2,10 +2,12 @@ package org.example.danceacademy.controller;
 
 import jakarta.annotation.security.RolesAllowed;
 import lombok.RequiredArgsConstructor;
+import org.example.danceacademy.business.BookingService;
 import org.example.danceacademy.business.DanceClassService;
 import org.example.danceacademy.business.impl.NotificationService;
 import org.example.danceacademy.controller.converters.DanceClassConverter;
 import org.example.danceacademy.controller.dto.danceClass.*;
+import org.example.danceacademy.domain.BookingStatus;
 import org.example.danceacademy.domain.DanceClass;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -20,6 +22,7 @@ import java.util.stream.Collectors;
 public class DanceClassController {
 
     private final DanceClassService danceClassService;
+    private final BookingService bookingService;
     private final NotificationService notificationService;
 
     @PostMapping
@@ -44,7 +47,6 @@ public class DanceClassController {
     @PutMapping("/{id}/cancel")
     public ResponseEntity<Void> cancelDanceClass(@PathVariable Long id) {
         danceClassService.cancel(id);
-        //notificationService.notifyCancellation(id);
         return ResponseEntity.noContent().build();
     }
 
@@ -62,5 +64,17 @@ public class DanceClassController {
         DanceClass danceClass = danceClassService.getById(id);
         return ResponseEntity.ok(DanceClassConverter.toGetResponse(danceClass));
     }
+    @GetMapping("/{id}/available-spots")
+    public ResponseEntity<Integer> getAvailableSpots(@PathVariable Long id) {
+        // Get class capacity
+        int capacity = danceClassService.getById(id).getCapacity();
 
+        // Count confirmed bookings for this class
+        long confirmedBookings = bookingService.getBookingsByDanceClassId(id).stream()
+                .filter(b -> b.getBookingStatus() == BookingStatus.CONFIRMED)
+                .count();
+
+        int availableSpots = capacity - (int) confirmedBookings;
+        return ResponseEntity.ok(availableSpots);
+    }
 }

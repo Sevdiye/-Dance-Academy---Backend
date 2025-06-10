@@ -1,0 +1,2 @@
+ALTER TABLE booking
+    MODIFY booking_status ENUM('CANCELLED', 'CONFIRMED', 'WAITING_FOR_SPOT');

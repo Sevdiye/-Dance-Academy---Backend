@@ -13,8 +13,18 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 public class GetAllBookingsResponse {
     private Long id;
+
+    // Booking-related
     private LocalDateTime bookingDate;
     private String bookingStatus;
+
+    // User-related
     private Long userId;
+
+    // Class-related
     private Long danceClassId;
+    private String danceClassName;
+    private String categoryName;
+    private LocalDateTime classStartTime;
+    private LocalDateTime classEndTime;
 }

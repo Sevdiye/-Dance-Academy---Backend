@@ -2,9 +2,11 @@ package org.example.danceacademy.persistence.jpa.impl;
 
 import org.example.danceacademy.domain.Booking;
 import org.example.danceacademy.domain.BookingStatus;
+import org.example.danceacademy.domain.User;
 import org.example.danceacademy.persistence.BookingRepository;
 import org.example.danceacademy.persistence.jpa.JpaBooking;
 import org.example.danceacademy.persistence.jpa.converters.BookingEntityConverter;
+import org.example.danceacademy.persistence.jpa.converters.UserEntityConverter;
 import org.example.danceacademy.persistence.jpa.entity.BookingEntity;
 import org.springframework.stereotype.Repository;
 
@@ -72,5 +74,15 @@ public class BookingRepositoryImpl implements BookingRepository {
                 .map(BookingEntityConverter::entityToDomain)
                 .collect(Collectors.toList());
     }
+    @Override
+    public List<User> findUsersByDanceClassIdAndStatus(Long danceClassId, BookingStatus status) {
+        return jpaBooking.findUsersByDanceClassIdAndBookingStatus(danceClassId, status)
+                .stream()
+                .map(UserEntityConverter::entityToDomain)
+                .collect(Collectors.toList());
+    }
+
+
+
 
 }

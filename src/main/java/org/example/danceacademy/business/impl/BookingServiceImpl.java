@@ -6,6 +6,7 @@ import org.example.danceacademy.business.exception.BookingAlreadyExistsException
 import org.example.danceacademy.business.exception.NoAvailableSpotsException;
 import org.example.danceacademy.domain.Booking;
 import org.example.danceacademy.domain.BookingStatus;
+import org.example.danceacademy.domain.User;
 import org.example.danceacademy.persistence.BookingRepository;
 import org.example.danceacademy.persistence.DanceClassRepository;
 import org.springframework.stereotype.Service;
@@ -38,6 +39,18 @@ public class BookingServiceImpl implements BookingService {
         }
 
         booking.setBookingStatus(BookingStatus.CONFIRMED);
+        return bookingRepository.create(booking);
+    }
+
+    @Override
+    public Booking createWaitingBooking(Booking booking) {
+        Long userId = booking.getUser().getId();
+        Long danceClassId = booking.getDanceClass().getId();
+
+        if (bookingRepository.existsByUserIdAndDanceClassId(userId, danceClassId)) {
+            throw new BookingAlreadyExistsException("User has already booked this class.");
+        }
+        booking.setBookingStatus(BookingStatus.WAITING_FOR_SPOT);
         return bookingRepository.create(booking);
     }
 
@@ -86,6 +99,10 @@ public class BookingServiceImpl implements BookingService {
     @Override
     public List<Booking> getBookingsByDanceClassId(Long danceClassId) {
         return bookingRepository.findByDanceClassId(danceClassId);
+    }
+    @Override
+    public List<User> getWaitingBookingsByDanceClassId(Long danceClassId) {
+        return bookingRepository.findUsersByDanceClassIdAndStatus(danceClassId, BookingStatus.WAITING_FOR_SPOT);
     }
 
 }

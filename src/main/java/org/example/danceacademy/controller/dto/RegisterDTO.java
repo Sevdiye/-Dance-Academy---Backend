@@ -36,9 +36,7 @@ public class RegisterDTO {
             message = "Password must be at least 10 characters long, contain at least one uppercase letter, one lowercase letter, one number, and one special character."
     )
     private String password;
-
     //private final UserRole userRole = UserRole.STUDENT;
-
     @NotNull(message = "Membership is required.")
     private Long membershipId;
 }

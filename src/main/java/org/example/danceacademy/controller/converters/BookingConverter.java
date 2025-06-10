@@ -18,8 +18,8 @@ public final class BookingConverter {
     public static Booking createRequestToBooking(CreateBookingRequest request) {
         return new Booking(
                 null,
-                new User(request.getUserId(), null, null, null, null, null, null), // only ID is needed here
-                new DanceClass(request.getDanceClassId(), null, null, null, 0, null,null), // only ID needed
+                new User(request.getUserId(), null, null, null, null, null, null),
+                new DanceClass(request.getDanceClassId(), null, null, null, 0, null,null),
                 LocalDateTime.now(),
                 BookingStatus.CONFIRMED
         );
@@ -47,13 +47,22 @@ public final class BookingConverter {
 
     public static List<GetAllBookingsResponse> bookingsToGetAllResponse(List<Booking> bookings) {
         return bookings.stream()
-                .map(b -> new GetAllBookingsResponse(
-                        b.getId(),
-                        b.getBookingDate(),
-                        b.getBookingStatus().name(),
-                        b.getUser().getId(),
-                        b.getDanceClass().getId()))
+                .map(b -> {
+                    DanceClass danceClass = b.getDanceClass();
+                    return new GetAllBookingsResponse(
+                            b.getId(),
+                            b.getBookingDate(),
+                            b.getBookingStatus().name(),
+                            b.getUser().getId(),
+                            danceClass.getId(),
+                            danceClass.getName(),
+                            danceClass.getCategory() != null ? danceClass.getCategory().getName() : null,
+                            danceClass.getStartTime(),
+                            danceClass.getEndTime()
+                    );
+                })
                 .collect(Collectors.toList());
     }
+
 
 }

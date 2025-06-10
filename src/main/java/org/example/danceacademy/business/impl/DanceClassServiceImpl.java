@@ -6,8 +6,10 @@ import org.example.danceacademy.business.DanceClassService;
 import org.example.danceacademy.domain.Booking;
 import org.example.danceacademy.domain.DanceClass;
 import org.example.danceacademy.domain.DanceClassStatus;
+import org.example.danceacademy.domain.Notification;
 import org.example.danceacademy.persistence.BookingRepository;
 import org.example.danceacademy.persistence.DanceClassRepository;
+import org.example.danceacademy.persistence.NotificationRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -18,6 +20,8 @@ public class DanceClassServiceImpl implements DanceClassService {
 
     private final DanceClassRepository danceClassRepository;
     private final BookingService bookingService;
+    private final   NotificationRepository notificationRepository;
+    private final NotificationService notificationService;
 
     @Override
     public DanceClass create(DanceClass danceClass) {
@@ -57,7 +61,23 @@ public class DanceClassServiceImpl implements DanceClassService {
 
         for (Booking booking : bookings) {
             bookingService.cancel(booking.getId());
+
+//            // Create and send notification for each affected user
+//            String message = "Your dance class '" + booking.getDanceClass().getName() + "' has been cancelled.";
+//            Notification notification = new Notification();
+//            notification.setUser(booking.getUser());
+//            notification.setMessage(message);
+//            notification.setRead(false);
+//
+//            // Save notification
+//
+//            notificationRepository.saveNotification(notification, booking.getUser());
+//
+//            // Send WebSocket notification
+//            int unreadCount = notificationRepository.getUnreadCountByUserId(booking.getUser().getId());
+//            notificationService.sendNotification(booking.getUser().getId(), unreadCount);
         }
     }
+
 
 }

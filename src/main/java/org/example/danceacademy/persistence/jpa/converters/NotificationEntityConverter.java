@@ -20,7 +20,7 @@ public class NotificationEntityConverter {
 
     public static Notification convertToDomain(NotificationEntity entity) {
         return Notification.builder()
-                .id(entity.getResultId())
+                .id(entity.getNotificationId())
                 .date(entity.getDate())
                 .message(entity.getMessage())
                 .user(UserEntityConverter.entityToDomain(entity.getUser()))
@@ -30,7 +30,6 @@ public class NotificationEntityConverter {
 
     public static NotificationEntity domainToEntity(Notification notification) {
         return NotificationEntity.builder()
-                .resultId(notification.getId())
                 .date(notification.getDate())
                 .message(notification.getMessage())
                 .user(UserEntityConverter.domainToEntity(notification.getUser()))

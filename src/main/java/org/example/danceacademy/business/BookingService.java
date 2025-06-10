@@ -1,6 +1,7 @@
 package org.example.danceacademy.business;
 
 import org.example.danceacademy.domain.Booking;
+import org.example.danceacademy.domain.User;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -15,5 +16,7 @@ public interface BookingService {
     Booking updateBookingTime(Long bookingId, LocalDateTime newBookingTime);
     List<Booking> getBookingsByUserId(Long userId);
     List<Booking> getBookingsByDanceClassId(Long danceClassId);
+    Booking createWaitingBooking(Booking booking);
+    List<User> getWaitingBookingsByDanceClassId(Long danceClassId);
 
 }

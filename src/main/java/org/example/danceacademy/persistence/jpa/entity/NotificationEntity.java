@@ -1,6 +1,7 @@
 package org.example.danceacademy.persistence.jpa.entity;
 
 import jakarta.persistence.*;
+import jdk.jfr.Name;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -18,7 +19,8 @@ public class NotificationEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long resultId;
+    @Name("notification_id")
+    private Long notificationId;
 
     @Column(nullable = false)
     @Temporal(TemporalType.TIMESTAMP)

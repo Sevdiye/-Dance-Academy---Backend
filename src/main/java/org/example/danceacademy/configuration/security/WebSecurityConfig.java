@@ -38,7 +38,8 @@ public class WebSecurityConfig {
                 .authorizeHttpRequests(registry ->
                         registry.requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                                 .requestMatchers(HttpMethod.POST, "/authentication/**", "/authentication/signup", "/authentication/login").anonymous()
-                                .requestMatchers("/dance-classes/**", "/categories/**", "/memberships/**", "/users/**", "/bookings/**", "/bookings").permitAll()
+                                .requestMatchers("/dance-classes/**", "/categories/**", "/memberships/**", "/users/**","/notifications/**").permitAll()
+                                .requestMatchers("/bookings/**", "/bookings").hasRole("STUDENT")
                                 .requestMatchers("/ws/**").permitAll()
                                 .requestMatchers("/topic/**").permitAll()
                                 .requestMatchers(SWAGGER_UI_RESOURCES).permitAll()

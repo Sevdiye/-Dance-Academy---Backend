@@ -1,11 +1,13 @@
 package org.example.danceacademy.business.impl;
 
+import org.example.danceacademy.domain.DanceClass;
 import org.example.danceacademy.domain.Notification;
 import org.example.danceacademy.business.exception.NotificationNotFoundException;
 import org.example.danceacademy.business.exception.UnauthorizedDataAccessException;
 import org.example.danceacademy.configuration.security.token.AccessToken;
 import org.example.danceacademy.controller.converters.NotificationConverter;
 import org.example.danceacademy.controller.dto.NotificationDTO;
+import org.example.danceacademy.domain.User;
 import org.example.danceacademy.persistence.NotificationRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -14,6 +16,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
 
+import java.util.Date;
 import java.util.Objects;
 
 @Service
@@ -62,5 +65,15 @@ public class NotificationService {
         }
 
         return notificationRepository.getUnreadCountByUserId(userId);
+    }
+
+    public void createNotification(User user, DanceClass danceClass) {
+        Notification newNotification = Notification.builder()
+                .date(new Date())
+                .user(user)
+                .message("There is an available spot for the " + danceClass.getName() + " class.")
+                .isRead(false)
+                .build();
+        notificationRepository.saveNotification(newNotification);
     }
 }
