@@ -1,118 +1,96 @@
 package org.example.danceacademy.business.impl;
 
-import org.example.danceacademy.controller.dto.category.CreateCategoryRequest;
-import org.example.danceacademy.controller.dto.category.UpdateCategoryRequest;
 import org.example.danceacademy.domain.Category;
 import org.example.danceacademy.persistence.CategoryRepository;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.mockito.*;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
+
 @Tag("unit")
 class CategoryServiceImplTest {
 
-    private final CategoryRepository categoryRepository = mock(CategoryRepository.class);
-    private final CategoryServiceImpl categoryService = new CategoryServiceImpl(categoryRepository);
+    @Mock
+    private CategoryRepository categoryRepository;
 
-    @Test
-    void getAllCategoriesShouldReturnAllCategories() {
-        // arrange
-        Category category1 = new Category(1L, "Hip Hop");
-        Category category2 = new Category(2L, "Salsa");
+    @InjectMocks
+    private CategoryServiceImpl categoryService;
 
-        when(categoryRepository.getAll(null)).thenReturn(List.of(category1, category2));
+    private Category category1;
+    private Category category2;
 
-        // act
-        List<Category> result = categoryService.getAllCategories(null);
-
-        // assert
-        assertEquals(2, result.size(), "Number of categories should be 2.");
-        assertTrue(result.contains(category1), "Category 1 should be in the result.");
-        assertTrue(result.contains(category2), "Category 2 should be in the result.");
-
-        verify(categoryRepository).getAll(null);
+    @BeforeEach
+    void setUp() {
+        MockitoAnnotations.openMocks(this);
+        category1 = Category.builder().id(1L).name("Ballet").build();
+        category2 = Category.builder().id(2L).name("Hip-Hop").build();
     }
 
     @Test
-    void getCategoryByIdShouldReturnCategory() {
-        // arrange
-        Category category = new Category(1L, "Hip Hop");
-        when(categoryRepository.get(1L)).thenReturn(Optional.of(category));
+    void getAllCategories_shouldReturnAllCategories() {
+        List<Category> categories = Arrays.asList(category1, category2);
+        when(categoryRepository.getAll()).thenReturn(categories);
 
-        // act
+        List<Category> result = categoryService.getAllCategories();
+
+        assertEquals(2, result.size());
+        assertTrue(result.contains(category1));
+        assertTrue(result.contains(category2));
+        verify(categoryRepository, times(1)).getAll();
+    }
+
+    @Test
+    void getCategoryById_shouldReturnCategoryWhenExists() {
+        when(categoryRepository.get(1L)).thenReturn(Optional.of(category1));
+
         Optional<Category> result = categoryService.getCategoryById(1L);
 
-        // assert
-        assertTrue(result.isPresent(), "Category should be found.");
-        assertEquals(category.getId(), result.get().getId(), "Category ID does not match.");
-        assertEquals(category.getName(), result.get().getName(), "Category name does not match.");
-
-        verify(categoryRepository).get(1L);
+        assertTrue(result.isPresent());
+        assertEquals(category1, result.get());
+        verify(categoryRepository, times(1)).get(1L);
     }
 
     @Test
-    void createCategoryShouldCreateCategory() {
-        // arrange
-        CreateCategoryRequest request = new CreateCategoryRequest("Ballet");
-        Category categoryToCreate = new Category(null, "Ballet");
-        Category createdCategory = new Category(1L, "Ballet");
-
-        when(categoryRepository.create(categoryToCreate)).thenReturn(1L);
-
-        // act
-        Category result = categoryService.createCategory(categoryToCreate);
-
-        // assert
-        assertNotNull(result, "Created category should not be null.");
-        assertEquals(1L, result.getId(), "Category ID does not match.");
-        assertEquals("Ballet", result.getName(), "Category name does not match.");
-
-        verify(categoryRepository).create(categoryToCreate);
-    }
-
-    @Test
-    void updateCategoryShouldUpdateCategory() {
-        // arrange
-        UpdateCategoryRequest request = new UpdateCategoryRequest(1L, "Updated Hip Hop");
-        Category categoryToUpdate = new Category(1L, "Updated Hip Hop");
-
-        doNothing().when(categoryRepository).update(categoryToUpdate);
-
-        // act
-        categoryService.updateCategory(categoryToUpdate);
-
-        // assert
-        verify(categoryRepository).update(categoryToUpdate);
-    }
-
-    @Test
-    void deleteCategoryShouldDeleteCategory() {
-        // arrange
-        doNothing().when(categoryRepository).delete(1L);
-
-        // act
-        categoryService.deleteCategory(1L);
-
-        // assert
-        verify(categoryRepository).delete(1L);
-    }
-    @Test
-    void getCategoryByIdShouldReturnEmptyWhenNotFound() {
-        // arrange
+    void getCategoryById_shouldReturnEmptyWhenNotExists() {
         when(categoryRepository.get(99L)).thenReturn(Optional.empty());
 
-        // act
         Optional<Category> result = categoryService.getCategoryById(99L);
 
-        // assert
-        assertTrue(result.isEmpty(), "Expected empty result when category not found.");
-        verify(categoryRepository).get(99L);
+        assertFalse(result.isPresent());
+        verify(categoryRepository, times(1)).get(99L);
     }
 
+    @Test
+    void createCategory_shouldCreateAndReturnCategoryWithId() {
+        Category newCategory = Category.builder().name("Jazz").build();
+        when(categoryRepository.create(newCategory)).thenReturn(10L);
 
+        Category result = categoryService.createCategory(newCategory);
 
+        assertNotNull(result);
+        assertEquals(10L, result.getId());
+        assertEquals("Jazz", result.getName());
+        verify(categoryRepository, times(1)).create(newCategory);
+    }
+
+    @Test
+    void updateCategory_shouldCallRepositoryUpdate() {
+        categoryService.updateCategory(category1);
+
+        verify(categoryRepository, times(1)).update(category1);
+    }
+
+    @Test
+    void deleteCategory_shouldCallRepositoryDelete() {
+        categoryService.deleteCategory(1L);
+
+        verify(categoryRepository, times(1)).delete(1L);
+    }
 }
