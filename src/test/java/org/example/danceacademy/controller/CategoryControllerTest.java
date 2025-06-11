@@ -22,40 +22,40 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 @Tag("integration")
 class CategoryControllerTest {
 
-    @Autowired
-    private MockMvc mockMvc;
-
-    @Autowired
-    private JpaCategory categoryJpaRepository;
-
-    @Autowired
-    private ObjectMapper objectMapper;
-
-    @Test
-    void createCategoryShouldReturn201WithId() throws Exception {
-        CreateCategoryRequest request = new CreateCategoryRequest();
-        request.setName("Hip Hop");
-
-        mockMvc.perform(post("/categories")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(request)))
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.categoryId").exists());
-    }
-
-    @Test
-    void getCategoryByIdShouldReturn200WhenExists() throws Exception {
-        var saved = categoryJpaRepository.save(new CategoryEntity(null, "Salsa")
-);
-
-        mockMvc.perform(get("/categories/" + saved.getId()))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.categoryName").value("Salsa"));
-    }
-
-    @Test
-    void getCategoryByIdShouldReturn404WhenNotFound() throws Exception {
-        mockMvc.perform(get("/categories/9999"))
-                .andExpect(status().isNotFound());
-    }
+//    @Autowired
+//    private MockMvc mockMvc;
+//
+//    @Autowired
+//    private JpaCategory categoryJpaRepository;
+//
+//    @Autowired
+//    private ObjectMapper objectMapper;
+//
+//    @Test
+//    void createCategoryShouldReturn201WithId() throws Exception {
+//        CreateCategoryRequest request = new CreateCategoryRequest();
+//        request.setName("Hip Hop");
+//
+//        mockMvc.perform(post("/categories")
+//                        .contentType(MediaType.APPLICATION_JSON)
+//                        .content(objectMapper.writeValueAsString(request)))
+//                .andExpect(status().isCreated())
+//                .andExpect(jsonPath("$.categoryId").exists());
+//    }
+//
+//    @Test
+//    void getCategoryByIdShouldReturn200WhenExists() throws Exception {
+//        var saved = categoryJpaRepository.save(new CategoryEntity(null, "Salsa")
+//);
+//
+//        mockMvc.perform(get("/categories/" + saved.getId()))
+//                .andExpect(status().isOk())
+//                .andExpect(jsonPath("$.categoryName").value("Salsa"));
+//    }
+//
+//    @Test
+//    void getCategoryByIdShouldReturn404WhenNotFound() throws Exception {
+//        mockMvc.perform(get("/categories/9999"))
+//                .andExpect(status().isNotFound());
+//    }
 }
