@@ -16,7 +16,7 @@ public interface NotificationRepository {
 
     Page<Notification> findByIsReadAndUserId(boolean isRead, Long userId, Pageable pageable);
 
-    void updateNotification(Notification notification);
+    void updateNotification(Long notificationId, Notification notification);
 
     int getUnreadCountByUserId(Long userId);
 

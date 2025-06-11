@@ -54,10 +54,16 @@ public class BookingController {
     @PostMapping("/waiting")
     @RolesAllowed("STUDENT")
     public ResponseEntity<CreateBookingResponse> createWaitingBooking(@RequestBody CreateBookingRequest request) {
-        Booking booking = BookingConverter.createRequestToBooking(request);
-        Booking created = bookingService.createWaitingBooking(booking);
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .body(BookingConverter.bookingToCreateResponse(created));
+        try {
+            Booking booking = BookingConverter.createRequestToBooking(request);
+            Booking created = bookingService.createWaitingBooking(booking);
+            return ResponseEntity.status(HttpStatus.CREATED)
+                    .body(BookingConverter.bookingToCreateResponse(created));
+        } catch(BookingAlreadyExistsException e) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(null);
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(null);
+        }
     }
 
     @RolesAllowed("STUDENT")
@@ -76,8 +82,7 @@ public class BookingController {
                 );
                 for (User currUser : users) {
                     notificationService.createNotification(currUser, danceClass);
-                    int unreadCount = notificationService.getUnreadCountForUser(currUser.getId());
-                    notificationService.sendNotification(currUser.getId(), unreadCount);
+                    notificationService.sendNotification(currUser.getId(), 1);
                 }
             } catch (Exception e) {
                 log.error("Unexpected error: {}", e.getMessage(), e);
@@ -106,7 +111,9 @@ public class BookingController {
     @GetMapping("/user/{userId}")
     public ResponseEntity<List<GetAllBookingsResponse>> getBookingsByUserId(@PathVariable Long userId) {
         List<Booking> bookings = bookingService.getBookingsByUserId(userId);
+        log.info("Fetched bookings for user {}: {}", userId, bookings);
         List<GetAllBookingsResponse> responses = BookingConverter.bookingsToGetAllResponse(bookings);
+        log.info("Converted bookings to response DTOs: {}", responses);
         return ResponseEntity.ok(responses);
     }
 

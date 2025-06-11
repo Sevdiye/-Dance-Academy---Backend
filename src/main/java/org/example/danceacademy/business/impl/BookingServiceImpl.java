@@ -29,7 +29,21 @@ public class BookingServiceImpl implements BookingService {
         Long danceClassId = booking.getDanceClass().getId();
 
         if (bookingRepository.existsByUserIdAndDanceClassId(userId, danceClassId)) {
-            throw new BookingAlreadyExistsException("User has already booked this class.");
+            Booking existingBooking = bookingRepository.findByDanceClassId(danceClassId).stream()
+                    .filter(b -> b.getUser().getId().equals(userId))
+                    .findFirst().orElse(null);
+            if (existingBooking.getBookingStatus().equals(BookingStatus.CONFIRMED)) {
+                throw new BookingAlreadyExistsException("User has already booked this class.");
+            } else {
+                long confirmedBookings = bookingRepository.countByDanceClassIdAndBookingStatus(danceClassId, BookingStatus.CONFIRMED);
+                int classCapacity = danceClassRepository.getCapacityById(danceClassId);
+                if (confirmedBookings >= classCapacity) {
+                    throw new NoAvailableSpotsException("This class is already full.");
+                }
+
+                existingBooking.setBookingStatus(BookingStatus.CONFIRMED);
+                return bookingRepository.update(existingBooking.getId(), existingBooking);
+            }
         }
 
         long confirmedBookings = bookingRepository.countByDanceClassIdAndBookingStatus(danceClassId, BookingStatus.CONFIRMED);
@@ -48,7 +62,16 @@ public class BookingServiceImpl implements BookingService {
         Long danceClassId = booking.getDanceClass().getId();
 
         if (bookingRepository.existsByUserIdAndDanceClassId(userId, danceClassId)) {
-            throw new BookingAlreadyExistsException("User has already booked this class.");
+            Booking existingBooking = bookingRepository.findByDanceClassId(danceClassId).stream()
+                    .filter(b -> b.getUser().getId().equals(userId))
+                    .findFirst().orElse(null);
+            if (existingBooking.getBookingStatus().equals(BookingStatus.CONFIRMED) || existingBooking.getBookingStatus().equals(BookingStatus.WAITING_FOR_SPOT)) {
+                throw new BookingAlreadyExistsException("User has already booked this class.");
+            }
+            else {
+                existingBooking.setBookingStatus(BookingStatus.WAITING_FOR_SPOT);
+                return bookingRepository.update(existingBooking.getId(), existingBooking);
+            }
         }
         booking.setBookingStatus(BookingStatus.WAITING_FOR_SPOT);
         return bookingRepository.create(booking);

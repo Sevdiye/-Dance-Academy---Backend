@@ -1,5 +1,6 @@
 package org.example.danceacademy.business.impl;
 
+import org.example.danceacademy.business.exception.InvalidCredentialsException;
 import org.example.danceacademy.domain.DanceClass;
 import org.example.danceacademy.domain.Notification;
 import org.example.danceacademy.business.exception.NotificationNotFoundException;
@@ -27,13 +28,18 @@ public class NotificationService {
     private final SimpMessagingTemplate messagingTemplate;
     private final AccessToken requestAccessToken;
 
-    public Page<NotificationDTO> getNotifications(String status, int page, int size, Long userId) throws UnauthorizedDataAccessException {
+    public Page<NotificationDTO> getNotifications(String status, int page, int size, Long userId) throws UnauthorizedDataAccessException, InvalidCredentialsException {
         // Ensure the logged-in user is accessing their own data
         if (!Objects.equals(requestAccessToken.getUserId(), userId)) {
             throw new UnauthorizedDataAccessException();
         }
+        Pageable pageable;
+        try {
+            pageable = PageRequest.of(page - 1, size);
+        } catch (Exception e) {
+            throw new InvalidCredentialsException();
+        }
 
-        Pageable pageable = PageRequest.of(page - 1, size);
 
         boolean isRead = "read".equalsIgnoreCase(status);
 
@@ -51,7 +57,7 @@ public class NotificationService {
             throw new UnauthorizedDataAccessException();
         }
         notification.setRead(true);
-        notificationRepository.updateNotification(notification);
+        notificationRepository.updateNotification(notificationId, notification);
     }
 
     public void sendNotification(Long userId, int unreadCount) {

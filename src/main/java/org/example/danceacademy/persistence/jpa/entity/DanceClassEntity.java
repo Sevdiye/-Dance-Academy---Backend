@@ -31,7 +31,7 @@ public class DanceClassEntity {
     @Column(name = "capacity", nullable = false)
     private int capacity;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "category_id", nullable = false)
     private CategoryEntity category;
 

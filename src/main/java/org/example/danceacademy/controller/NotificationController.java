@@ -1,5 +1,6 @@
 package org.example.danceacademy.controller;
 
+import org.example.danceacademy.business.exception.InvalidCredentialsException;
 import org.example.danceacademy.business.exception.UnauthorizedDataAccessException;
 import org.example.danceacademy.business.impl.NotificationService;
 import org.example.danceacademy.configuration.security.token.AccessToken;
@@ -32,6 +33,11 @@ public class NotificationController {
         } catch (UnauthorizedDataAccessException e) {
             // Return 403 Forbidden if access is unauthorized
             return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        } catch (InvalidCredentialsException re) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
+        }
+        catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
     }
 

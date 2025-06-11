@@ -34,11 +34,11 @@ public class BookingEntityConverter {
                 new User(entity.getUser().getId(), null, null, null, null, null, null),
                 new DanceClass(
                         entity.getDanceClass().getId(),
-                        null,
-                        null,
-                        null,
-                        0,
-                        null,
+                        entity.getDanceClass().getName(),
+                        entity.getDanceClass().getStartTime(),
+                        entity.getDanceClass().getEndTime(),
+                        entity.getDanceClass().getCapacity(),
+                        CategoryEntityConverter.entityToDomain(entity.getDanceClass().getCategory()),
                         entity.getDanceClass().getStatus()
                 ),
                 entity.getBookingDate(),

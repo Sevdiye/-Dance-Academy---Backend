@@ -7,6 +7,7 @@ import org.example.danceacademy.domain.DanceClass;
 import org.example.danceacademy.domain.User;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -46,22 +47,22 @@ public final class BookingConverter {
     }
 
     public static List<GetAllBookingsResponse> bookingsToGetAllResponse(List<Booking> bookings) {
-        return bookings.stream()
-                .map(b -> {
-                    DanceClass danceClass = b.getDanceClass();
-                    return new GetAllBookingsResponse(
-                            b.getId(),
-                            b.getBookingDate(),
-                            b.getBookingStatus().name(),
-                            b.getUser().getId(),
-                            danceClass.getId(),
-                            danceClass.getName(),
-                            danceClass.getCategory() != null ? danceClass.getCategory().getName() : null,
-                            danceClass.getStartTime(),
-                            danceClass.getEndTime()
-                    );
-                })
-                .collect(Collectors.toList());
+
+        List<GetAllBookingsResponse> bookingResponses = new ArrayList<>();
+        for (Booking booking : bookings) {
+            bookingResponses.add(GetAllBookingsResponse.builder()
+                    .id(booking.getId())
+                    .bookingDate(booking.getBookingDate())
+                    .bookingStatus(booking.getBookingStatus().name())
+                    .userId(booking.getUser().getId())
+                    .danceClassId(booking.getDanceClass().getId())
+                    .danceClassName(booking.getDanceClass().getName())
+                    .classStartTime(booking.getDanceClass().getStartTime())
+                    .classEndTime(booking.getDanceClass().getEndTime())
+                    .categoryName(booking.getDanceClass().getCategory() != null ? booking.getDanceClass().getCategory().getName() : null)
+                    .build());
+        }
+        return bookingResponses;
     }
 
 

@@ -45,8 +45,9 @@ public class NotificationRepositoryImpl implements NotificationRepository {
     }
 
     @Override
-    public void updateNotification(Notification notification) {
+    public void updateNotification(Long notificationId, Notification notification) {
         NotificationEntity entity = NotificationEntityConverter.domainToEntity(notification);
+        entity.setNotificationId(notificationId);
         jpaNotification.save(entity);
     }
 

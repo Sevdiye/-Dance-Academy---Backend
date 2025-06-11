@@ -33,7 +33,7 @@ public class UserEntity {
     @Column(name = "user_role", nullable = false)
     private UserRole userRole;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "membership_id")
     private MembershipEntity membershipType;
 }
