@@ -58,10 +58,19 @@ public class CategoryRepositoryImpl implements CategoryRepository {
         return categories;
     }
 
-
     @Override
     public Optional<Category> get(long categoryId) {
         Optional<CategoryEntity> optional = jpaCategory.findById(categoryId);
         return optional.map(CategoryEntityConverter::entityToDomain);
+    }
+
+    @Override
+    public List<Object[]> getBookingCountPerCategory() {
+        return jpaCategory.getBookingCountPerCategory();
+    }
+
+    @Override
+    public List<Object[]> getAverageOccupancyPerCategory() {
+        return jpaCategory.getAverageOccupancyPerCategory();
     }
 }

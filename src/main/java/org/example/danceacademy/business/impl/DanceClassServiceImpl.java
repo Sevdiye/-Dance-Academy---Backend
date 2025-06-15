@@ -1,15 +1,12 @@
 package org.example.danceacademy.business.impl;
 
 import lombok.RequiredArgsConstructor;
-import org.example.danceacademy.business.BookingService;
 import org.example.danceacademy.business.DanceClassService;
-import org.example.danceacademy.domain.Booking;
-import org.example.danceacademy.domain.DanceClass;
-import org.example.danceacademy.domain.DanceClassStatus;
-import org.example.danceacademy.domain.Notification;
-import org.example.danceacademy.persistence.BookingRepository;
-import org.example.danceacademy.persistence.DanceClassRepository;
-import org.example.danceacademy.persistence.NotificationRepository;
+import org.example.danceacademy.business.BookingService;
+import org.example.danceacademy.business.exception.DanceClassNotFoundException;
+import org.example.danceacademy.business.exception.InvalidDanceClassException;
+import org.example.danceacademy.domain.*;
+import org.example.danceacademy.persistence.*;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -20,26 +17,52 @@ public class DanceClassServiceImpl implements DanceClassService {
 
     private final DanceClassRepository danceClassRepository;
     private final BookingService bookingService;
-    private final   NotificationRepository notificationRepository;
-    private final NotificationService notificationService;
 
     @Override
     public DanceClass create(DanceClass danceClass) {
-        return danceClassRepository.create(danceClass);
+        try {
+            if (danceClass == null || danceClass.getName() == null || danceClass.getCapacity() <= 0) {
+                throw new InvalidDanceClassException("Invalid dance class data.");
+            }
+            if (danceClass.getStartTime() == null || danceClass.getEndTime() == null) {
+                throw new InvalidDanceClassException("Start time and end time must be provided.");
+            }
+            if (!danceClass.getEndTime().isAfter(danceClass.getStartTime())) {
+                throw new InvalidDanceClassException("End time must be after start time.");
+            }
+            return danceClassRepository.create(danceClass);
+        } catch (RuntimeException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new RuntimeException("Unexpected error during dance class creation.", e);
+        }
     }
 
     @Override
     public DanceClass update(Long id, DanceClass updatedClass) {
-        DanceClass existing = danceClassRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("DanceClass not found"));
+        try {
+            DanceClass existing = danceClassRepository.findById(id)
+                    .orElseThrow(() -> new DanceClassNotFoundException("DanceClass not found"));
 
-        existing.setName(updatedClass.getName());
-        existing.setStartTime(updatedClass.getStartTime());
-        existing.setEndTime(updatedClass.getEndTime());
-        existing.setCapacity(updatedClass.getCapacity());
-        existing.setCategory(updatedClass.getCategory());
+            if (updatedClass.getStartTime() == null || updatedClass.getEndTime() == null) {
+                throw new InvalidDanceClassException("Start time and end time must be provided.");
+            }
+            if (!updatedClass.getEndTime().isAfter(updatedClass.getStartTime())) {
+                throw new InvalidDanceClassException("End time must be after start time.");
+            }
 
-        return danceClassRepository.create(existing);
+            existing.setName(updatedClass.getName());
+            existing.setStartTime(updatedClass.getStartTime());
+            existing.setEndTime(updatedClass.getEndTime());
+            existing.setCapacity(updatedClass.getCapacity());
+            existing.setCategory(updatedClass.getCategory());
+
+            return danceClassRepository.create(existing);
+        } catch (RuntimeException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new RuntimeException("Unexpected error during dance class update.", e);
+        }
     }
 
     @Override
@@ -50,34 +73,24 @@ public class DanceClassServiceImpl implements DanceClassService {
     @Override
     public DanceClass getById(Long id) {
         return danceClassRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("DanceClass not found"));
+                .orElseThrow(() -> new DanceClassNotFoundException("DanceClass not found"));
     }
 
     @Override
     public void cancel(Long id) {
-        danceClassRepository.cancel(id);
+        try {
+            DanceClass danceClass = danceClassRepository.findById(id)
+                    .orElseThrow(() -> new DanceClassNotFoundException("DanceClass not found"));
+            danceClassRepository.cancel(id);
 
-        List<Booking> bookings = bookingService.getBookingsByDanceClassId(id);
-
-        for (Booking booking : bookings) {
-            bookingService.cancel(booking.getId());
-
-//            // Create and send notification for each affected user
-//            String message = "Your dance class '" + booking.getDanceClass().getName() + "' has been cancelled.";
-//            Notification notification = new Notification();
-//            notification.setUser(booking.getUser());
-//            notification.setMessage(message);
-//            notification.setRead(false);
-//
-//            // Save notification
-//
-//            notificationRepository.saveNotification(notification, booking.getUser());
-//
-//            // Send WebSocket notification
-//            int unreadCount = notificationRepository.getUnreadCountByUserId(booking.getUser().getId());
-//            notificationService.sendNotification(booking.getUser().getId(), unreadCount);
+            List<Booking> bookings = bookingService.getBookingsByDanceClassId(id);
+            for (Booking booking : bookings) {
+                bookingService.cancel(booking.getId());
+            }
+        } catch (RuntimeException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new RuntimeException("Unexpected error during dance class cancellation.", e);
         }
     }
-
-
 }

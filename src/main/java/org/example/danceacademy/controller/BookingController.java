@@ -3,9 +3,7 @@ package org.example.danceacademy.controller;
 import jakarta.annotation.security.RolesAllowed;
 import lombok.RequiredArgsConstructor;
 import org.example.danceacademy.business.BookingService;
-import org.example.danceacademy.business.exception.BookingAlreadyExistsException;
-import org.example.danceacademy.business.exception.NoAvailableSpotsException;
-import org.example.danceacademy.business.exception.UnauthorizedDataAccessException;
+import org.example.danceacademy.business.exception.*;
 import org.example.danceacademy.business.impl.NotificationService;
 import org.example.danceacademy.controller.converters.BookingConverter;
 import org.example.danceacademy.controller.dto.booking.*;
@@ -34,89 +32,114 @@ public class BookingController {
 
     @PostMapping
     @RolesAllowed("STUDENT")
-    public ResponseEntity<CreateBookingResponse> createBooking(@RequestBody CreateBookingRequest request) {
+    public ResponseEntity<?> createBooking(@RequestBody CreateBookingRequest request) {
         try {
             Booking booking = BookingConverter.createRequestToBooking(request);
             Booking created = bookingService.create(booking);
             return ResponseEntity.status(HttpStatus.CREATED)
                     .body(BookingConverter.bookingToCreateResponse(created));
-        }
-        catch(BookingAlreadyExistsException e) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(null);
-        }
-        catch (NoAvailableSpotsException ex) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(null);
+        } catch (BookingAlreadyExistsException e) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(e.getMessage());
+        } catch (NoAvailableSpotsException e) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(e.getMessage());
+        } catch (InvalidBookingException | UserNotFoundException | DanceClassNotFoundException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
         } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(null);
+            log.error("Unexpected error in createBooking: {}", e.getMessage(), e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("An unexpected error occurred.");
         }
-
     }
+
     @PostMapping("/waiting")
     @RolesAllowed("STUDENT")
-    public ResponseEntity<CreateBookingResponse> createWaitingBooking(@RequestBody CreateBookingRequest request) {
+    public ResponseEntity<?> createWaitingBooking(@RequestBody CreateBookingRequest request) {
         try {
             Booking booking = BookingConverter.createRequestToBooking(request);
             Booking created = bookingService.createWaitingBooking(booking);
             return ResponseEntity.status(HttpStatus.CREATED)
                     .body(BookingConverter.bookingToCreateResponse(created));
-        } catch(BookingAlreadyExistsException e) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(null);
+        } catch (BookingAlreadyExistsException e) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(e.getMessage());
+        } catch (InvalidBookingException | UserNotFoundException | DanceClassNotFoundException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
         } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(null);
+            log.error("Unexpected error in createWaitingBooking: {}", e.getMessage(), e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("An unexpected error occurred.");
         }
     }
 
-    @RolesAllowed("STUDENT")
     @PutMapping("/cancel")
-    public ResponseEntity<Void> cancelBooking(@RequestBody CancelBookingRequest request) {
-        bookingService.cancel(request.getBookingId());
-        CompletableFuture.runAsync(() -> {
-            try {
-                Optional<Booking> canceledBooking = bookingService.getById(request.getBookingId());
-                DanceClass danceClass = canceledBooking.get().getDanceClass();
-                List<User> users = bookingService.getWaitingBookingsByDanceClassId(canceledBooking.get().getDanceClass().getId());
-                log.info("Users on waiting list for dance class {}: {}", danceClass.getId(),
-                        users.stream()
-                                .map(user -> String.format("[id=%d, name=%s]", user.getId(), user.getFirstName()))
-                                .collect(Collectors.joining(", "))
-                );
-                for (User currUser : users) {
-                    notificationService.createNotification(currUser, danceClass);
-                    notificationService.sendNotification(currUser.getId(), 1);
-                }
-            } catch (Exception e) {
-                log.error("Unexpected error: {}", e.getMessage(), e);
-            }
-        });
-        return ResponseEntity.noContent().build();
-    }
     @RolesAllowed("STUDENT")
-    @PutMapping("/update-time")
-    public ResponseEntity<Void> updateBookingTime(@RequestBody UpdateBookingTimeRequest request) {
-        bookingService.updateBookingTime(request.getBookingId(), request.getNewBookingDate());
-        return ResponseEntity.noContent().build();
+    public ResponseEntity<?> cancelBooking(@RequestBody CancelBookingRequest request) {
+        try {
+            bookingService.cancel(request.getBookingId());
+            CompletableFuture.runAsync(() -> {
+                try {
+                    Optional<Booking> canceledBooking = bookingService.getById(request.getBookingId());
+                    if (canceledBooking.isPresent()) {
+                        DanceClass danceClass = canceledBooking.get().getDanceClass();
+                        List<User> users = bookingService.getWaitingBookingsByDanceClassId(danceClass.getId());
+                        log.info("Users on waiting list for dance class {}: {}", danceClass.getId(),
+                                users.stream()
+                                        .map(user -> String.format("[id=%d, name=%s]", user.getId(), user.getFirstName()))
+                                        .collect(Collectors.joining(", "))
+                        );
+                        for (User currUser : users) {
+                            notificationService.createNotification(currUser, danceClass);
+                            notificationService.sendNotification(currUser.getId(), 1);
+                        }
+                    }
+                } catch (Exception e) {
+                    log.error("Unexpected error in async cancellation notification: {}", e.getMessage(), e);
+                }
+            });
+            return ResponseEntity.noContent().build();
+        } catch (InvalidBookingException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
+        } catch (Exception e) {
+            log.error("Unexpected error in cancelBooking: {}", e.getMessage(), e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("An unexpected error occurred.");
+        }
     }
+
     @GetMapping("/{id}")
-    public ResponseEntity<GetBookingByIdResponse> getBookingById(@PathVariable Long id) {
-        Booking booking = bookingService.getById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Booking not found"));
-        return ResponseEntity.ok(BookingConverter.bookingToGetByIdResponse(booking));
+    public ResponseEntity<?> getBookingById(@PathVariable Long id) {
+        try {
+            Booking booking = bookingService.getById(id)
+                    .orElseThrow(() -> new InvalidBookingException("Booking not found"));
+            return ResponseEntity.ok(BookingConverter.bookingToGetByIdResponse(booking));
+        } catch (InvalidBookingException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
+        } catch (Exception e) {
+            log.error("Unexpected error in getBookingById: {}", e.getMessage(), e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("An unexpected error occurred.");
+        }
     }
 
     @GetMapping
-    public ResponseEntity<List<GetAllBookingsResponse>> getAllBookings() {
-        List<Booking> bookings = bookingService.getAll();
-        return ResponseEntity.ok(BookingConverter.bookingsToGetAllResponse(bookings));
+    public ResponseEntity<?> getAllBookings() {
+        try {
+            List<Booking> bookings = bookingService.getAll();
+            return ResponseEntity.ok(BookingConverter.bookingsToGetAllResponse(bookings));
+        } catch (Exception e) {
+            log.error("Unexpected error in getAllBookings: {}", e.getMessage(), e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("An unexpected error occurred.");
+        }
     }
+
     @GetMapping("/user/{userId}")
-    public ResponseEntity<List<GetAllBookingsResponse>> getBookingsByUserId(@PathVariable Long userId) {
-        List<Booking> bookings = bookingService.getBookingsByUserId(userId);
-        log.info("Fetched bookings for user {}: {}", userId, bookings);
-        List<GetAllBookingsResponse> responses = BookingConverter.bookingsToGetAllResponse(bookings);
-        log.info("Converted bookings to response DTOs: {}", responses);
-        return ResponseEntity.ok(responses);
+    public ResponseEntity<?> getBookingsByUserId(@PathVariable Long userId) {
+        try {
+            List<Booking> bookings = bookingService.getBookingsByUserId(userId);
+            log.info("Fetched bookings for user {}: {}", userId, bookings);
+            List<GetAllBookingsResponse> responses = BookingConverter.bookingsToGetAllResponse(bookings);
+            log.info("Converted bookings to response DTOs: {}", responses);
+            return ResponseEntity.ok(responses);
+        } catch (InvalidBookingException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        } catch (Exception e) {
+            log.error("Unexpected error in getBookingsByUserId: {}", e.getMessage(), e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("An unexpected error occurred.");
+        }
     }
-
-
-
 }

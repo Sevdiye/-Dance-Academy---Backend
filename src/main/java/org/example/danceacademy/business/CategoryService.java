@@ -1,5 +1,7 @@
 package org.example.danceacademy.business;
 
+import org.example.danceacademy.controller.dto.statistics.CategoryBookingCountDTO;
+import org.example.danceacademy.controller.dto.statistics.CategoryOccupancyDTO;
 import org.example.danceacademy.domain.Category;
 
 import java.util.List;
@@ -16,4 +18,8 @@ public interface CategoryService {
     void updateCategory(Category category);
 
     void deleteCategory(Long categoryId);
+
+    //stats
+    List<CategoryBookingCountDTO> getBookingCountPerCategory();
+    List<CategoryOccupancyDTO> getAverageOccupancyPerCategory();
 }

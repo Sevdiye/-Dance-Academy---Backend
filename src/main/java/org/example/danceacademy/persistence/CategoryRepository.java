@@ -20,4 +20,7 @@ public interface CategoryRepository {
     List<Category> getAll();
 
     Optional<Category> get(long categoryId);
+
+    List<Object[]> getBookingCountPerCategory();
+    List<Object[]> getAverageOccupancyPerCategory();
 }

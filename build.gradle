@@ -81,12 +81,22 @@ tasks.named('test') {
 	}
 }
 
+//def excludedPackages=[
+//        'org/example/danceacademy/configuration/**',
+//		'org/example/danceacademy/controller/**',
+//		'org/example/danceacademy/persistence/**',
+//		'org/example/danceacademy/domain/**',
+//		'org/example/danceacademy/DanceAcademyApplication.java'
+//]
+
 sonar {
 	properties {
 		property "sonar.host.url", "http://localhost:9002"
 		property "sonar.login", "e5570cc029bf737098c1f3a8eeed24871b532c59"
 		property "sonar.coverage.jacoco.xmlReportPaths", "${buildDir}/reports/jacoco/test/jacocoTestReport.xml"
 		property "sonar.java.binaries", "${buildDir}/classes/java/main"
+//		property "sonar.coverage.exclusions", excludedPackages.collect{"**/${it}".join(',')
+//		property "sonar.coverage.jacoco.xmlReportPaths","build/reports/jacoco/tests/jacocoTestReport.xml"
 	}
 }
 

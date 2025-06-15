@@ -13,7 +13,6 @@ public interface BookingService {
     void cancel(Long bookingId);
     Optional<Booking> getById(Long id);
     List<Booking> getAll();
-    Booking updateBookingTime(Long bookingId, LocalDateTime newBookingTime);
     List<Booking> getBookingsByUserId(Long userId);
     List<Booking> getBookingsByDanceClassId(Long danceClassId);
     Booking createWaitingBooking(Booking booking);
