@@ -22,6 +22,10 @@ services:
       dockerfile: Dockerfile
     image: dance-academy-backend:latest
     container_name: dance-academy-backend
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/db
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: password
     ports:
       - "8090:8080"
     depends_on:

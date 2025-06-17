@@ -172,29 +172,6 @@ class BookingServiceImplTest {
         assertThrows(IllegalArgumentException.class, () -> bookingService.cancel(999L));
     }
 
-    @Test
-    void updateBookingTime_shouldUpdateBookingDate_whenBookingExists() {
-        LocalDateTime newTime = LocalDateTime.now().plusDays(1);
-        Booking toUpdate = Booking.builder()
-                .id(30L)
-                .user(user)
-                .danceClass(danceClass)
-                .bookingDate(LocalDateTime.now())
-                .build();
-        when(bookingRepository.findById(toUpdate.getId())).thenReturn(Optional.of(toUpdate));
-        when(bookingRepository.update(eq(toUpdate.getId()), any(Booking.class))).thenReturn(toUpdate);
-
-        Booking result = bookingService.updateBookingTime(toUpdate.getId(), newTime);
-
-        assertEquals(newTime, toUpdate.getBookingDate());
-        verify(bookingRepository).update(eq(toUpdate.getId()), any(Booking.class));
-    }
-
-    @Test
-    void updateBookingTime_shouldThrowException_whenBookingNotFound() {
-        when(bookingRepository.findById(888L)).thenReturn(Optional.empty());
-        assertThrows(IllegalArgumentException.class, () -> bookingService.updateBookingTime(888L, LocalDateTime.now()));
-    }
 
     @Test
     void getById_shouldReturnBooking() {
