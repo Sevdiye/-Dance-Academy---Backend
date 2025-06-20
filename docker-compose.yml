@@ -1,4 +1,5 @@
 version: '3.8'
+
 services:
   mysql:
     image: mysql:latest
@@ -7,11 +8,11 @@ services:
       MYSQL_ROOT_PASSWORD: password
       MYSQL_DATABASE: db
     ports:
-      - "3314:3306"
+      - "3307:3306"
     volumes:
       - mysql_data:/var/lib/mysql
     healthcheck:
-      test: [ "CMD", "mysqladmin", "ping", "-h", "localhost", "-p${MYSQL_ROOT_PASSWORD}" ]
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-p", "password"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -29,8 +30,7 @@ services:
     ports:
       - "8090:8080"
     depends_on:
-      mysql:
-        condition: service_healthy
+      - mysql
 
 volumes:
   mysql_data:

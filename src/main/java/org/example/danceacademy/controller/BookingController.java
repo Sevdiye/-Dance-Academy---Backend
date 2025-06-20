@@ -102,6 +102,13 @@ public class BookingController {
         }
     }
 
+    @GetMapping("/{hello}")
+    public ResponseEntity<?> getHello() {
+
+            return ResponseEntity.ok("Hello world");
+
+    }
+
     @GetMapping("/{id}")
     public ResponseEntity<?> getBookingById(@PathVariable Long id) {
         try {
