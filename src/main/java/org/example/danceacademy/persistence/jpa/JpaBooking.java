@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 public interface JpaBooking extends JpaRepository<BookingEntity, Long> {
@@ -16,4 +17,7 @@ public interface JpaBooking extends JpaRepository<BookingEntity, Long> {
     List<BookingEntity> findByDanceClass_Id(Long danceClassId);
     @Query("SELECT b.user FROM BookingEntity b WHERE b.danceClass.id = :danceClassId AND b.bookingStatus = :status")
     List<UserEntity> findUsersByDanceClassIdAndBookingStatus(@Param("danceClassId") Long danceClassId, @Param("status") BookingStatus status);
+    List<BookingEntity> findByUser_IdAndBookingStatus(Long userId, BookingStatus bookingStatus);
+    long countByUser_IdAndBookingStatusAndDanceClass_StartTimeBetween(
+            Long userId, BookingStatus bookingStatus, LocalDateTime startDate, LocalDateTime endDate);
 }

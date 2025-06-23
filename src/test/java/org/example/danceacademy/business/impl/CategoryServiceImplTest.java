@@ -2,6 +2,7 @@ package org.example.danceacademy.business.impl;
 
 import org.example.danceacademy.domain.Category;
 import org.example.danceacademy.persistence.CategoryRepository;
+import org.example.danceacademy.persistence.DanceClassRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -19,6 +20,9 @@ class CategoryServiceImplTest {
 
     @Mock
     private CategoryRepository categoryRepository;
+
+    @Mock
+    private DanceClassRepository danceClassRepository;
 
     @InjectMocks
     private CategoryServiceImpl categoryService;
@@ -82,6 +86,7 @@ class CategoryServiceImplTest {
 
     @Test
     void updateCategory_shouldCallRepositoryUpdate() {
+        when(categoryRepository.get(category1.getId())).thenReturn(Optional.of(category1));
         categoryService.updateCategory(category1);
 
         verify(categoryRepository, times(1)).update(category1);
@@ -89,6 +94,10 @@ class CategoryServiceImplTest {
 
     @Test
     void deleteCategory_shouldCallRepositoryDelete() {
+        // Must stub both existence and not-in-use checks
+        when(categoryRepository.get(1L)).thenReturn(Optional.of(category1));
+        when(danceClassRepository.existsByCategoryId(1L)).thenReturn(false);
+
         categoryService.deleteCategory(1L);
 
         verify(categoryRepository, times(1)).delete(1L);

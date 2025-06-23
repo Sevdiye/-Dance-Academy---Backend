@@ -18,7 +18,7 @@ public interface CategoryService {
     void updateCategory(Category category);
 
     void deleteCategory(Long categoryId);
-
+    boolean isCategoryUsed(Long categoryId);
     //stats
     List<CategoryBookingCountDTO> getBookingCountPerCategory();
     List<CategoryOccupancyDTO> getAverageOccupancyPerCategory();

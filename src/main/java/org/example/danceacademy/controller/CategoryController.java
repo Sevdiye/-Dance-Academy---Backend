@@ -1,6 +1,7 @@
 package org.example.danceacademy.controller;
 
 import jakarta.annotation.security.RolesAllowed;
+import org.example.danceacademy.business.exception.CategoryInUseException;
 import org.example.danceacademy.controller.dto.category.*;
 import org.example.danceacademy.business.CategoryService;
 import org.example.danceacademy.business.exception.CategoryNotFoundException;
@@ -66,10 +67,13 @@ public class CategoryController {
             return ResponseEntity.noContent().build();
         } catch (CategoryNotFoundException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
+        } catch (CategoryInUseException e) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(e.getMessage());
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("An unexpected error occurred.");
         }
     }
+
 
     @GetMapping
     public ResponseEntity<?> getAllCategories() {
@@ -92,4 +96,18 @@ public class CategoryController {
     public List<CategoryOccupancyDTO> getAverageOccupancyPerCategory() {
         return categoryService.getAverageOccupancyPerCategory();
     }
+
+    @GetMapping("/{id}/used")
+    @RolesAllowed("ADMIN")
+    public ResponseEntity<?> isCategoryUsed(@PathVariable Long id) {
+        try {
+            boolean used = categoryService.isCategoryUsed(id);
+            return ResponseEntity.ok().body(java.util.Map.of("used", used));
+        } catch (CategoryNotFoundException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("An unexpected error occurred.");
+        }
+    }
+
 }

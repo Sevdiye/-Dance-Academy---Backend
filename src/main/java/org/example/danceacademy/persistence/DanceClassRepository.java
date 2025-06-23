@@ -11,5 +11,5 @@ public interface DanceClassRepository {
     List<DanceClass> findAll();
     void cancel(Long id);
     int getCapacityById(Long id);
-
+    boolean existsByCategoryId(Long categoryId);
 }

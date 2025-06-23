@@ -10,7 +10,6 @@ public interface CategoryRepository {
     boolean existsByName(String categoryName);
 
 
-
     long create(Category category);
 
     void update(Category category);

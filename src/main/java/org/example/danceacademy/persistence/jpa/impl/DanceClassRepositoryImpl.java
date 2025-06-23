@@ -27,7 +27,7 @@ public class DanceClassRepositoryImpl implements DanceClassRepository {
         CategoryEntity categoryEntity = jpaCategory.findById(danceClass.getCategory().getId())
                 .orElseThrow(() -> new RuntimeException("Category not found"));
 
-        return entityToDomain(jpaDanceClass.save(domainToEntity(danceClass, categoryEntity)));
+        return entityToDomain(jpaDanceClass.save(domainToEntity(danceClass)));
     }
 
     @Override
@@ -59,6 +59,10 @@ public class DanceClassRepositoryImpl implements DanceClassRepository {
         return jpaDanceClass.findById(id)
                 .map(entity -> entity.getCapacity())
                 .orElseThrow(() -> new RuntimeException("Dance class not found with id: " + id));
+    }
+    @Override
+    public boolean existsByCategoryId(Long categoryId) {
+        return jpaDanceClass.existsByCategoryId(categoryId);
     }
 
 }

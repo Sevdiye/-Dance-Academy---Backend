@@ -1,12 +1,15 @@
 package org.example.danceacademy.business.impl;
 
+import lombok.RequiredArgsConstructor;
 import org.example.danceacademy.business.CategoryService;
+import org.example.danceacademy.business.exception.CategoryInUseException;
 import org.example.danceacademy.business.exception.CategoryNotFoundException;
 import org.example.danceacademy.business.exception.InvalidCategoryException;
 import org.example.danceacademy.controller.dto.statistics.CategoryBookingCountDTO;
 import org.example.danceacademy.controller.dto.statistics.CategoryOccupancyDTO;
 import org.example.danceacademy.domain.Category;
 import org.example.danceacademy.persistence.CategoryRepository;
+import org.example.danceacademy.persistence.DanceClassRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -14,13 +17,13 @@ import java.util.List;
 import java.util.Optional;
 
 @Service
+@RequiredArgsConstructor
 public class CategoryServiceImpl implements CategoryService {
 
     private final CategoryRepository categoryRepository;
 
-    public CategoryServiceImpl(CategoryRepository categoryRepository) {
-        this.categoryRepository = categoryRepository;
-    }
+    private final DanceClassRepository danceClassRepository;
+
 
     @Override
     public List<Category> getAllCategories() {
@@ -58,8 +61,12 @@ public class CategoryServiceImpl implements CategoryService {
         if (!categoryRepository.get(categoryId).isPresent()) {
             throw new CategoryNotFoundException("Category not found.");
         }
+        if (isCategoryUsed(categoryId)) {
+            throw new CategoryInUseException("Cannot delete: Category is used by a dance class.");
+        }
         categoryRepository.delete(categoryId);
     }
+
 
     @Override
     public List<CategoryBookingCountDTO> getBookingCountPerCategory() {
@@ -79,5 +86,9 @@ public class CategoryServiceImpl implements CategoryService {
             stats.add(new CategoryOccupancyDTO((String) row[0], row[1] != null ? ((Number) row[1]).doubleValue() : 0.0));
         }
         return stats;
+    }
+    @Override
+    public boolean isCategoryUsed(Long categoryId) {
+        return danceClassRepository.existsByCategoryId(categoryId);
     }
 }

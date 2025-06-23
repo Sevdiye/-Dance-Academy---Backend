@@ -8,7 +8,9 @@ import org.example.danceacademy.domain.*;
 import org.example.danceacademy.persistence.*;
 import org.springframework.stereotype.Service;
 
+import java.time.DayOfWeek;
 import java.time.LocalDateTime;
+import java.time.temporal.TemporalAdjusters;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -22,51 +24,91 @@ public class BookingServiceImpl implements BookingService {
     private final UserRepository userRepository;
     private final AccessToken requestAccessToken;
 
-    @Override
-    public Booking create(Booking booking) {
-        try {
-            if (booking == null || booking.getUser() == null || booking.getDanceClass() == null) {
-                throw new InvalidBookingException("Booking, user, or dance class must not be null.");
-            }
-            Long userId = booking.getUser().getId();
-            Long danceClassId = booking.getDanceClass().getId();
+    private void checkMembershipBookingLimit(User user, LocalDateTime classStatytime) {
+        String membershipName = user.getMembershipType().getName();
+        int maxBookingsAllowed;
 
-            userRepository.get(userId)
-                    .orElseThrow(() -> new UserNotFoundException("User not found."));
+        switch (membershipName) {
+            case "Basic Membership":
+                maxBookingsAllowed = 1;
+                break;
+            case "Standard Membership":
+                maxBookingsAllowed = 3;
+                break;
+            case "Premium Membership":
+                maxBookingsAllowed = Integer.MAX_VALUE; // Unlimited bookings
+                break;
+            default:
+                throw new MembershipException("Unknown membership type: " + membershipName);
+        }
 
-            DanceClass danceClass = danceClassRepository.findById(danceClassId)
-                    .orElseThrow(() -> new DanceClassNotFoundException("Dance class not found."));
-            if (danceClass.getStatus() == DanceClassStatus.CANCELLED) {
-                throw new InvalidBookingException("User has already booked this class.");
-            }
+        // Premium users have no limits, so skip the check
+        if (maxBookingsAllowed == Integer.MAX_VALUE) {
+            return;
+        }
 
+        // Calculate the start and end of the week (Monday to Sunday) for the class date
+        LocalDateTime startOfWeek = classStatytime.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)).toLocalDate().atStartOfDay();
+        // End of Sunday should include the last millisecond of the day
+        LocalDateTime endOfWeek = classStatytime.with(TemporalAdjusters.nextOrSame(DayOfWeek.SUNDAY)).toLocalDate().atTime(23, 59, 59, 999999999);
 
+        // Count existing confirmed bookings for the user within this week
+        long currentBookings = bookingRepository.countConfirmedBookingsForUserInWeek(user.getId(), startOfWeek, endOfWeek);
 
-            if (bookingRepository.existsByUserIdAndDanceClassId(userId, danceClassId)) {
-                Booking existingBooking = bookingRepository.findByDanceClassId(danceClassId).stream()
-                        .filter(b -> b.getUser().getId().equals(userId))
-                        .findFirst()
-                        .orElseThrow(() -> new IllegalStateException("Inconsistent booking state."));
-
-                if (existingBooking.getBookingStatus() == BookingStatus.CONFIRMED) {
-                    throw new BookingAlreadyExistsException("User has already booked this class.");
-                } else {
-                    checkClassCapacity(danceClassId);
-                    existingBooking.setBookingStatus(BookingStatus.CONFIRMED);
-                    return bookingRepository.update(existingBooking.getId(), existingBooking);
-                }
-            }
-
-            checkClassCapacity(danceClassId);
-            booking.setBookingStatus(BookingStatus.CONFIRMED);
-            return bookingRepository.create(booking);
-
-        } catch (RuntimeException e) {
-            throw e;
-        } catch (Exception e) {
-            throw new RuntimeException("Unexpected error during booking creation.", e);
+        if (currentBookings >= maxBookingsAllowed) {
+            throw new BookingLimitExceededException(
+                    "User with " + membershipName + " has exceeded the weekly booking limit of " + maxBookingsAllowed + " classes."
+            );
         }
     }
+
+    @Override
+    public Booking create(Booking booking) {
+
+        if (booking == null || booking.getUser() == null || booking.getDanceClass() == null) {
+            throw new InvalidBookingException("Booking, user, or dance class must not be null.");
+        }
+
+        Long userId = booking.getUser().getId();
+        Long danceClassId = booking.getDanceClass().getId();
+
+        User user = userRepository.get(userId)
+                .orElseThrow(() -> new UserNotFoundException("User not found."));
+        if (user.getMembershipType() == null) {
+            throw new MembershipException("User does not have a valid membership.");
+        }
+
+        DanceClass danceClass = danceClassRepository.findById(danceClassId)
+                .orElseThrow(() -> new DanceClassNotFoundException("Dance class not found."));
+        if (danceClass.getStatus() == DanceClassStatus.CANCELLED) {
+            throw new InvalidBookingException("Cannot book a cancelled class.");
+        }
+
+        checkMembershipBookingLimit(user, danceClass.getStartTime());
+
+        if (bookingRepository.existsByUserIdAndDanceClassId(userId, danceClassId)) {
+            Booking existingBooking = bookingRepository.findByDanceClassId(danceClassId).stream()
+                    .filter(b -> b.getUser().getId().equals(userId))
+                    .findFirst()
+                    .orElseThrow(() -> new IllegalStateException("Inconsistent booking state."));
+
+            if (existingBooking.getBookingStatus() == BookingStatus.CONFIRMED) {
+                throw new BookingAlreadyExistsException("User has already booked this class.");
+            } else {
+                // Assuming checkClassCapacity exists and is correct
+                checkClassCapacity(danceClassId);
+                existingBooking.setBookingStatus(BookingStatus.CONFIRMED);
+                return bookingRepository.update(existingBooking.getId(), existingBooking);
+            }
+        }
+
+        // Assuming checkClassCapacity exists and is correct
+        checkClassCapacity(danceClassId);
+        booking.setBookingStatus(BookingStatus.CONFIRMED);
+        return bookingRepository.create(booking);
+    }
+
+
 
     @Override
     public Booking createWaitingBooking(Booking booking) {

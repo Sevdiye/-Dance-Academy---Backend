@@ -1,6 +1,7 @@
 package org.example.danceacademy.business.impl;
 
 import org.example.danceacademy.business.BookingService;
+import org.example.danceacademy.business.exception.DanceClassNotFoundException;
 import org.example.danceacademy.domain.*;
 import org.example.danceacademy.persistence.DanceClassRepository;
 import org.example.danceacademy.persistence.NotificationRepository;
@@ -145,6 +146,9 @@ class DanceClassServiceImplTest {
 
     @Test
     void cancel_shouldCancelDanceClassAndAllBookings() {
+        // Mock that the dance class exists
+        when(danceClassRepository.findById(1L)).thenReturn(Optional.of(danceClass));
+        // Mock bookings for the class
         when(bookingService.getBookingsByDanceClassId(1L)).thenReturn(Arrays.asList(booking1, booking2));
 
         danceClassService.cancel(1L);
@@ -153,6 +157,17 @@ class DanceClassServiceImplTest {
         verify(bookingService, times(1)).getBookingsByDanceClassId(1L);
         verify(bookingService, times(1)).cancel(booking1.getId());
         verify(bookingService, times(1)).cancel(booking2.getId());
-
     }
+    @Test
+    void cancel_shouldThrowExceptionWhenDanceClassNotFound() {
+        when(danceClassRepository.findById(999L)).thenReturn(Optional.empty());
+
+        RuntimeException ex = assertThrows(DanceClassNotFoundException.class, () ->
+                danceClassService.cancel(999L));
+        assertEquals("DanceClass not found", ex.getMessage());
+        verify(danceClassRepository, times(1)).findById(999L);
+        verify(danceClassRepository, never()).cancel(anyLong());
+        verify(bookingService, never()).getBookingsByDanceClassId(anyLong());
+    }
+
 }

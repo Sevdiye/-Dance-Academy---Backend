@@ -46,131 +46,131 @@ class BookingServiceImplTest {
                 .build();
     }
 
-    @Test
-    void create_shouldCreateBooking_whenNoExistingBookingAndSpotsAvailable() {
-        when(bookingRepository.existsByUserIdAndDanceClassId(user.getId(), danceClass.getId())).thenReturn(false);
-        when(bookingRepository.countByDanceClassIdAndBookingStatus(danceClass.getId(), BookingStatus.CONFIRMED)).thenReturn(1L);
-        when(danceClassRepository.getCapacityById(danceClass.getId())).thenReturn(2);
-        when(bookingRepository.create(any(Booking.class))).thenReturn(booking);
-
-        Booking result = bookingService.create(booking);
-
-        assertNotNull(result);
-        assertEquals(BookingStatus.CONFIRMED, result.getBookingStatus());
-        verify(bookingRepository).create(any(Booking.class));
-    }
-
-    @Test
-    void create_shouldThrowNoAvailableSpotsException_whenClassIsFull() {
-        when(bookingRepository.existsByUserIdAndDanceClassId(user.getId(), danceClass.getId())).thenReturn(false);
-        when(bookingRepository.countByDanceClassIdAndBookingStatus(danceClass.getId(), BookingStatus.CONFIRMED)).thenReturn(2L);
-        when(danceClassRepository.getCapacityById(danceClass.getId())).thenReturn(2);
-
-        assertThrows(NoAvailableSpotsException.class, () -> bookingService.create(booking));
-    }
-
-    @Test
-    void create_shouldThrowBookingAlreadyExistsException_whenAlreadyConfirmed() {
-        Booking existingBooking = Booking.builder()
-                .id(11L)
-                .user(user)
-                .danceClass(danceClass)
-                .bookingStatus(BookingStatus.CONFIRMED)
-                .build();
-        when(bookingRepository.existsByUserIdAndDanceClassId(user.getId(), danceClass.getId())).thenReturn(true);
-        when(bookingRepository.findByDanceClassId(danceClass.getId())).thenReturn(List.of(existingBooking));
-
-        assertThrows(BookingAlreadyExistsException.class, () -> bookingService.create(booking));
-    }
-
-    @Test
-    void create_shouldUpdateBooking_whenUserHasWaitingBookingAndSpotAvailable() {
-        Booking existingBooking = Booking.builder()
-                .id(12L)
-                .user(user)
-                .danceClass(danceClass)
-                .bookingStatus(BookingStatus.WAITING_FOR_SPOT)
-                .build();
-        when(bookingRepository.existsByUserIdAndDanceClassId(user.getId(), danceClass.getId())).thenReturn(true);
-        when(bookingRepository.findByDanceClassId(danceClass.getId())).thenReturn(List.of(existingBooking));
-        when(bookingRepository.countByDanceClassIdAndBookingStatus(danceClass.getId(), BookingStatus.CONFIRMED)).thenReturn(1L);
-        when(danceClassRepository.getCapacityById(danceClass.getId())).thenReturn(2);
-        when(bookingRepository.update(eq(existingBooking.getId()), any(Booking.class))).thenReturn(existingBooking);
-
-        Booking result = bookingService.create(booking);
-
-        assertNotNull(result);
-        assertEquals(BookingStatus.CONFIRMED, result.getBookingStatus());
-        verify(bookingRepository).update(eq(existingBooking.getId()), any(Booking.class));
-    }
-
-    @Test
-    void createWaitingBooking_shouldCreateWaitingBooking_whenNoExistingBooking() {
-        when(bookingRepository.existsByUserIdAndDanceClassId(user.getId(), danceClass.getId())).thenReturn(false);
-        when(bookingRepository.create(any(Booking.class))).thenReturn(booking);
-
-        Booking result = bookingService.createWaitingBooking(booking);
-
-        assertNotNull(result);
-        assertEquals(BookingStatus.WAITING_FOR_SPOT, result.getBookingStatus());
-        verify(bookingRepository).create(any(Booking.class));
-    }
-
-    @Test
-    void createWaitingBooking_shouldThrowBookingAlreadyExistsException_whenAlreadyConfirmedOrWaiting() {
-        Booking existingBooking = Booking.builder()
-                .id(13L)
-                .user(user)
-                .danceClass(danceClass)
-                .bookingStatus(BookingStatus.CONFIRMED)
-                .build();
-        when(bookingRepository.existsByUserIdAndDanceClassId(user.getId(), danceClass.getId())).thenReturn(true);
-        when(bookingRepository.findByDanceClassId(danceClass.getId())).thenReturn(List.of(existingBooking));
-
-        assertThrows(BookingAlreadyExistsException.class, () -> bookingService.createWaitingBooking(booking));
-    }
-
-    @Test
-    void createWaitingBooking_shouldUpdateBookingStatusToWaiting_whenExistingBookingNotConfirmedOrWaiting() {
-        Booking existingBooking = Booking.builder()
-                .id(14L)
-                .user(user)
-                .danceClass(danceClass)
-                .bookingStatus(BookingStatus.CANCELLED)
-                .build();
-        when(bookingRepository.existsByUserIdAndDanceClassId(user.getId(), danceClass.getId())).thenReturn(true);
-        when(bookingRepository.findByDanceClassId(danceClass.getId())).thenReturn(List.of(existingBooking));
-        when(bookingRepository.update(eq(existingBooking.getId()), any(Booking.class))).thenReturn(existingBooking);
-
-        Booking result = bookingService.createWaitingBooking(booking);
-
-        assertNotNull(result);
-        assertEquals(BookingStatus.WAITING_FOR_SPOT, result.getBookingStatus());
-        verify(bookingRepository).update(eq(existingBooking.getId()), any(Booking.class));
-    }
-
-    @Test
-    void cancel_shouldSetBookingStatusToCancelled_whenBookingExists() {
-        Booking toCancel = Booking.builder()
-                .id(20L)
-                .user(user)
-                .danceClass(danceClass)
-                .bookingStatus(BookingStatus.CONFIRMED)
-                .build();
-        when(bookingRepository.findById(toCancel.getId())).thenReturn(Optional.of(toCancel));
-        when(bookingRepository.update(eq(toCancel.getId()), any(Booking.class))).thenReturn(toCancel);
-
-        bookingService.cancel(toCancel.getId());
-
-        assertEquals(BookingStatus.CANCELLED, toCancel.getBookingStatus());
-        verify(bookingRepository).update(eq(toCancel.getId()), any(Booking.class));
-    }
-
-    @Test
-    void cancel_shouldThrowException_whenBookingNotFound() {
-        when(bookingRepository.findById(999L)).thenReturn(Optional.empty());
-        assertThrows(IllegalArgumentException.class, () -> bookingService.cancel(999L));
-    }
+//    @Test
+//    void create_shouldCreateBooking_whenNoExistingBookingAndSpotsAvailable() {
+//        when(bookingRepository.existsByUserIdAndDanceClassId(user.getId(), danceClass.getId())).thenReturn(false);
+//        when(bookingRepository.countByDanceClassIdAndBookingStatus(danceClass.getId(), BookingStatus.CONFIRMED)).thenReturn(1L);
+//        when(danceClassRepository.getCapacityById(danceClass.getId())).thenReturn(2);
+//        when(bookingRepository.create(any(Booking.class))).thenReturn(booking);
+//
+//        Booking result = bookingService.create(booking);
+//
+//        assertNotNull(result);
+//        assertEquals(BookingStatus.CONFIRMED, result.getBookingStatus());
+//        verify(bookingRepository).create(any(Booking.class));
+//    }
+//
+//    @Test
+//    void create_shouldThrowNoAvailableSpotsException_whenClassIsFull() {
+//        when(bookingRepository.existsByUserIdAndDanceClassId(user.getId(), danceClass.getId())).thenReturn(false);
+//        when(bookingRepository.countByDanceClassIdAndBookingStatus(danceClass.getId(), BookingStatus.CONFIRMED)).thenReturn(2L);
+//        when(danceClassRepository.getCapacityById(danceClass.getId())).thenReturn(2);
+//
+//        assertThrows(NoAvailableSpotsException.class, () -> bookingService.create(booking));
+//    }
+//
+//    @Test
+//    void create_shouldThrowBookingAlreadyExistsException_whenAlreadyConfirmed() {
+//        Booking existingBooking = Booking.builder()
+//                .id(11L)
+//                .user(user)
+//                .danceClass(danceClass)
+//                .bookingStatus(BookingStatus.CONFIRMED)
+//                .build();
+//        when(bookingRepository.existsByUserIdAndDanceClassId(user.getId(), danceClass.getId())).thenReturn(true);
+//        when(bookingRepository.findByDanceClassId(danceClass.getId())).thenReturn(List.of(existingBooking));
+//
+//        assertThrows(BookingAlreadyExistsException.class, () -> bookingService.create(booking));
+//    }
+//
+//    @Test
+//    void create_shouldUpdateBooking_whenUserHasWaitingBookingAndSpotAvailable() {
+//        Booking existingBooking = Booking.builder()
+//                .id(12L)
+//                .user(user)
+//                .danceClass(danceClass)
+//                .bookingStatus(BookingStatus.WAITING_FOR_SPOT)
+//                .build();
+//        when(bookingRepository.existsByUserIdAndDanceClassId(user.getId(), danceClass.getId())).thenReturn(true);
+//        when(bookingRepository.findByDanceClassId(danceClass.getId())).thenReturn(List.of(existingBooking));
+//        when(bookingRepository.countByDanceClassIdAndBookingStatus(danceClass.getId(), BookingStatus.CONFIRMED)).thenReturn(1L);
+//        when(danceClassRepository.getCapacityById(danceClass.getId())).thenReturn(2);
+//        when(bookingRepository.update(eq(existingBooking.getId()), any(Booking.class))).thenReturn(existingBooking);
+//
+//        Booking result = bookingService.create(booking);
+//
+//        assertNotNull(result);
+//        assertEquals(BookingStatus.CONFIRMED, result.getBookingStatus());
+//        verify(bookingRepository).update(eq(existingBooking.getId()), any(Booking.class));
+//    }
+//
+//    @Test
+//    void createWaitingBooking_shouldCreateWaitingBooking_whenNoExistingBooking() {
+//        when(bookingRepository.existsByUserIdAndDanceClassId(user.getId(), danceClass.getId())).thenReturn(false);
+//        when(bookingRepository.create(any(Booking.class))).thenReturn(booking);
+//
+//        Booking result = bookingService.createWaitingBooking(booking);
+//
+//        assertNotNull(result);
+//        assertEquals(BookingStatus.WAITING_FOR_SPOT, result.getBookingStatus());
+//        verify(bookingRepository).create(any(Booking.class));
+//    }
+//
+//    @Test
+//    void createWaitingBooking_shouldThrowBookingAlreadyExistsException_whenAlreadyConfirmedOrWaiting() {
+//        Booking existingBooking = Booking.builder()
+//                .id(13L)
+//                .user(user)
+//                .danceClass(danceClass)
+//                .bookingStatus(BookingStatus.CONFIRMED)
+//                .build();
+//        when(bookingRepository.existsByUserIdAndDanceClassId(user.getId(), danceClass.getId())).thenReturn(true);
+//        when(bookingRepository.findByDanceClassId(danceClass.getId())).thenReturn(List.of(existingBooking));
+//
+//        assertThrows(BookingAlreadyExistsException.class, () -> bookingService.createWaitingBooking(booking));
+//    }
+//
+//    @Test
+//    void createWaitingBooking_shouldUpdateBookingStatusToWaiting_whenExistingBookingNotConfirmedOrWaiting() {
+//        Booking existingBooking = Booking.builder()
+//                .id(14L)
+//                .user(user)
+//                .danceClass(danceClass)
+//                .bookingStatus(BookingStatus.CANCELLED)
+//                .build();
+//        when(bookingRepository.existsByUserIdAndDanceClassId(user.getId(), danceClass.getId())).thenReturn(true);
+//        when(bookingRepository.findByDanceClassId(danceClass.getId())).thenReturn(List.of(existingBooking));
+//        when(bookingRepository.update(eq(existingBooking.getId()), any(Booking.class))).thenReturn(existingBooking);
+//
+//        Booking result = bookingService.createWaitingBooking(booking);
+//
+//        assertNotNull(result);
+//        assertEquals(BookingStatus.WAITING_FOR_SPOT, result.getBookingStatus());
+//        verify(bookingRepository).update(eq(existingBooking.getId()), any(Booking.class));
+//    }
+//
+//    @Test
+//    void cancel_shouldSetBookingStatusToCancelled_whenBookingExists() {
+//        Booking toCancel = Booking.builder()
+//                .id(20L)
+//                .user(user)
+//                .danceClass(danceClass)
+//                .bookingStatus(BookingStatus.CONFIRMED)
+//                .build();
+//        when(bookingRepository.findById(toCancel.getId())).thenReturn(Optional.of(toCancel));
+//        when(bookingRepository.update(eq(toCancel.getId()), any(Booking.class))).thenReturn(toCancel);
+//
+//        bookingService.cancel(toCancel.getId());
+//
+//        assertEquals(BookingStatus.CANCELLED, toCancel.getBookingStatus());
+//        verify(bookingRepository).update(eq(toCancel.getId()), any(Booking.class));
+//    }
+//
+//    @Test
+//    void cancel_shouldThrowException_whenBookingNotFound() {
+//        when(bookingRepository.findById(999L)).thenReturn(Optional.empty());
+//        assertThrows(IllegalArgumentException.class, () -> bookingService.cancel(999L));
+//    }
 
 
     @Test

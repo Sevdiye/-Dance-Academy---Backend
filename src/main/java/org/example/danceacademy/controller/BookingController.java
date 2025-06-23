@@ -36,6 +36,7 @@ public class BookingController {
         try {
             Booking booking = BookingConverter.createRequestToBooking(request);
             Booking created = bookingService.create(booking);
+            // If we reach here, the booking was successfully created/updated
             return ResponseEntity.status(HttpStatus.CREATED)
                     .body(BookingConverter.bookingToCreateResponse(created));
         } catch (BookingAlreadyExistsException e) {
@@ -44,7 +45,13 @@ public class BookingController {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).body(e.getMessage());
         } catch (InvalidBookingException | UserNotFoundException | DanceClassNotFoundException e) {
             return ResponseEntity.badRequest().body(e.getMessage());
-        } catch (Exception e) {
+        } catch (MembershipException e) {
+            return ResponseEntity.status(HttpStatus.PAYMENT_REQUIRED).body(e.getMessage());
+        } catch (BookingLimitExceededException e) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(e.getMessage());
+        }
+        // This generic catch block should only catch truly unexpected errors
+        catch (Exception e) {
             log.error("Unexpected error in createBooking: {}", e.getMessage(), e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("An unexpected error occurred.");
         }
@@ -100,13 +107,6 @@ public class BookingController {
             log.error("Unexpected error in cancelBooking: {}", e.getMessage(), e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("An unexpected error occurred.");
         }
-    }
-
-    @GetMapping("/{hello}")
-    public ResponseEntity<?> getHello() {
-
-            return ResponseEntity.ok("Hello world");
-
     }
 
     @GetMapping("/{id}")

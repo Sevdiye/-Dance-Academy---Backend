@@ -10,6 +10,7 @@ import org.example.danceacademy.persistence.jpa.converters.UserEntityConverter;
 import org.example.danceacademy.persistence.jpa.entity.BookingEntity;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -82,7 +83,19 @@ public class BookingRepositoryImpl implements BookingRepository {
                 .collect(Collectors.toList());
     }
 
+    @Override
+    public List<Booking> findByUserIdAndBookingStatus(Long userId, BookingStatus bookingStatus) {
+        return jpaBooking.findByUser_IdAndBookingStatus(userId, bookingStatus)
+                .stream()
+                .map(BookingEntityConverter::entityToDomain)
+                .collect(Collectors.toList());
+    }
 
-
+    @Override
+    public long countConfirmedBookingsForUserInWeek(Long userId, LocalDateTime startOfWeek, LocalDateTime endOfWeek) {
+        return jpaBooking.countByUser_IdAndBookingStatusAndDanceClass_StartTimeBetween(
+                userId, BookingStatus.CONFIRMED, startOfWeek, endOfWeek
+        );
+    }
 
 }
