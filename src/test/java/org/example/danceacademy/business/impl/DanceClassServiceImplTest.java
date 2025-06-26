@@ -3,6 +3,7 @@ package org.example.danceacademy.business.impl;
 import org.example.danceacademy.business.BookingService;
 import org.example.danceacademy.business.exception.DanceClassNotFoundException;
 import org.example.danceacademy.domain.*;
+import org.example.danceacademy.persistence.BookingRepository;
 import org.example.danceacademy.persistence.DanceClassRepository;
 import org.example.danceacademy.persistence.NotificationRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -24,6 +25,8 @@ class DanceClassServiceImplTest {
 
     @Mock
     private BookingService bookingService;
+    @Mock
+    private BookingRepository bookingRepository;
 
     @Mock
     private NotificationRepository notificationRepository;
@@ -146,18 +149,26 @@ class DanceClassServiceImplTest {
 
     @Test
     void cancel_shouldCancelDanceClassAndAllBookings() {
+        // Arrange
+        Long danceClassId = 1L;
+
         // Mock that the dance class exists
-        when(danceClassRepository.findById(1L)).thenReturn(Optional.of(danceClass));
+        when(danceClassRepository.findById(danceClassId)).thenReturn(Optional.of(danceClass));
+
         // Mock bookings for the class
-        when(bookingService.getBookingsByDanceClassId(1L)).thenReturn(Arrays.asList(booking1, booking2));
+        when(bookingService.getBookingsByDanceClassId(danceClassId))
+                .thenReturn(Arrays.asList(booking1, booking2));
 
-        danceClassService.cancel(1L);
+        // Act
+        danceClassService.cancel(danceClassId);
 
-        verify(danceClassRepository, times(1)).cancel(1L);
-        verify(bookingService, times(1)).getBookingsByDanceClassId(1L);
-        verify(bookingService, times(1)).cancel(booking1.getId());
-        verify(bookingService, times(1)).cancel(booking2.getId());
+        // Assert
+        verify(danceClassRepository, times(1)).cancel(danceClassId);
+        verify(bookingService, times(1)).getBookingsByDanceClassId(danceClassId);
+        verify(bookingRepository, times(1)).cancelBooking(booking1.getId());
+        verify(bookingRepository, times(1)).cancelBooking(booking2.getId());
     }
+
     @Test
     void cancel_shouldThrowExceptionWhenDanceClassNotFound() {
         when(danceClassRepository.findById(999L)).thenReturn(Optional.empty());

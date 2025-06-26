@@ -1,5 +1,6 @@
 package org.example.danceacademy.business.impl;
 
+import org.example.danceacademy.business.exception.EmailAlreadyInUseException;
 import org.example.danceacademy.domain.User;
 import org.example.danceacademy.domain.Membership;
 import org.example.danceacademy.business.exception.InvalidCredentialsException;
@@ -127,10 +128,10 @@ class AuthenticationServiceImplTest {
 
 
     @Test
-    void signup_shouldThrowInvalidCredentialsExceptionWhenUserAlreadyExists() {
+    void signup_shouldThrowEmailAlreadyInUseException() {
         when(userRepository.getByEmail(user.getEmail())).thenReturn(java.util.Optional.of(user));
 
-        assertThrows(InvalidCredentialsException.class, () -> authenticationService.signup(user, membership.getId()));
+        assertThrows(EmailAlreadyInUseException.class, () -> authenticationService.signup(user, membership.getId()));
         verify(userRepository, times(1)).getByEmail(user.getEmail());
         verify(userRepository, never()).create(user);
     }
