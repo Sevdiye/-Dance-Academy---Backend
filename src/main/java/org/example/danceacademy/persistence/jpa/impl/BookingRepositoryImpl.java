@@ -38,6 +38,13 @@ public class BookingRepositoryImpl implements BookingRepository {
         BookingEntity updated = jpaBooking.save(entity);
         return BookingEntityConverter.entityToDomain(updated);
     }
+    @Override
+    public void cancelBooking(Long bookingId) {
+        jpaBooking.findById(bookingId).ifPresent(entity -> {
+            entity.setBookingStatus(BookingStatus.CANCELLED);
+            jpaBooking.save(entity);
+        });
+    }
 
     @Override
     public Optional<Booking> findById(Long id) {

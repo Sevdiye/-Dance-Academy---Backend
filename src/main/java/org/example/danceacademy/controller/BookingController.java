@@ -36,7 +36,7 @@ public class BookingController {
         try {
             Booking booking = BookingConverter.createRequestToBooking(request);
             Booking created = bookingService.create(booking);
-            // If we reach here, the booking was successfully created/updated
+
             return ResponseEntity.status(HttpStatus.CREATED)
                     .body(BookingConverter.bookingToCreateResponse(created));
         } catch (BookingAlreadyExistsException e) {
@@ -48,9 +48,10 @@ public class BookingController {
         } catch (MembershipException e) {
             return ResponseEntity.status(HttpStatus.PAYMENT_REQUIRED).body(e.getMessage());
         } catch (BookingLimitExceededException e) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(e.getMessage());
+            return ResponseEntity.status(HttpStatus.NOT_ACCEPTABLE).body(e.getMessage());
+        } catch (NotificationNotFoundException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
         }
-        // This generic catch block should only catch truly unexpected errors
         catch (Exception e) {
             log.error("Unexpected error in createBooking: {}", e.getMessage(), e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("An unexpected error occurred.");

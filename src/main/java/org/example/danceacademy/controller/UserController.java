@@ -25,20 +25,6 @@ public class UserController {
         this.userService = userService;
     }
 
-    @PostMapping
-    public ResponseEntity<CreateUserResponse> createUser(@RequestBody CreateUserRequest request) {
-        User user = UserConverter.createUserRequestToUser(request);
-        Long userId = userService.createUser(user);
-        return ResponseEntity.status(HttpStatus.CREATED).body(new CreateUserResponse(userId));
-    }
-
-//    @PutMapping("/{id}")
-//    public ResponseEntity<Void> updateUser(@PathVariable Long id, @RequestBody UpdateUserRequest request) {
-//        User user = UserConverter.updateUserRequestToUser(request);
-//        user.setId(id);
-//        userService.updateUser(user);
-//        return ResponseEntity.noContent().build();
-//    }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteUser(@PathVariable Long id) {
@@ -50,22 +36,36 @@ public class UserController {
     public ResponseEntity<List<GetAllUsersResponse>> getAllUsers() {
         List<User> users = userService.getAllUsers();
         List<GetAllUsersResponse> response = users.stream()
-                .map(user -> new GetAllUsersResponse(user.getId(), user.getFirstName(), user.getLastName(), user.getEmail()))
+                .map(user -> new GetAllUsersResponse(
+                        user.getId(),
+                        user.getFirstName(),
+                        user.getLastName(),
+                        user.getEmail(),
+                        user.getMembershipType() != null ? user.getMembershipType().getName() : "-"
+                ))
                 .collect(Collectors.toList());
         return ResponseEntity.ok(response);
     }
 
+
     @GetMapping("/{id}")
     public ResponseEntity<GetAllUsersResponse> getUserById(@PathVariable Long id) {
-
         try {
             Optional<User> user = userService.getUserById(id);
             return user
-                    .map(u -> ResponseEntity.ok(new GetAllUsersResponse(u.getId(), u.getFirstName(), u.getLastName(), u.getEmail())))
+                    .map(u -> ResponseEntity.ok(
+                            new GetAllUsersResponse(
+                                    u.getId(),
+                                    u.getFirstName(),
+                                    u.getLastName(),
+                                    u.getEmail(),
+                                    u.getMembershipType() != null ? u.getMembershipType().getName() : "-"
+                            )
+                    ))
                     .orElseGet(() -> ResponseEntity.notFound().build());
-        }catch (UnauthorizedDataAccessException e) {
+        } catch (UnauthorizedDataAccessException e) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
         }
-
     }
+
 }

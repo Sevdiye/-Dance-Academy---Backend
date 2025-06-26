@@ -1,6 +1,7 @@
 package org.example.danceacademy.controller;
 
 import org.example.danceacademy.business.AuthenticationService;
+import org.example.danceacademy.business.exception.EmailAlreadyInUseException;
 import org.example.danceacademy.business.exception.InvalidMembershipException;
 import org.example.danceacademy.domain.User;
 import org.example.danceacademy.business.exception.InvalidCredentialsException;
@@ -43,8 +44,11 @@ public class AuthenticationController {
             user.setUserRole(UserRole.STUDENT);
             AuthResponse response = authService.signup(user, registerDTO.getMembershipId());
             return ResponseEntity.ok(response);
-        } catch (InvalidCredentialsException | InvalidMembershipException e) {
+        } catch (EmailAlreadyInUseException  e) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(null);
+        } catch (InvalidMembershipException e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(null);
         }
     }
+
 }

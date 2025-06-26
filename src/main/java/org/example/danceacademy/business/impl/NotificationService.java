@@ -29,7 +29,7 @@ public class NotificationService {
     private final AccessToken requestAccessToken;
 
     public Page<NotificationDTO> getNotifications(String status, int page, int size, Long userId) throws UnauthorizedDataAccessException, InvalidCredentialsException {
-        // Ensure the logged-in user is accessing their own data
+
         if (!Objects.equals(requestAccessToken.getUserId(), userId)) {
             throw new UnauthorizedDataAccessException();
         }
@@ -43,7 +43,6 @@ public class NotificationService {
 
         boolean isRead = "read".equalsIgnoreCase(status);
 
-        // Fetch user-specific notifications with the given read status
         Page<Notification> notifications = notificationRepository.findByIsReadAndUserId(isRead, userId, pageable);
 
         return notifications.map(NotificationConverter::toDTO);
@@ -61,7 +60,7 @@ public class NotificationService {
     }
 
     public void sendNotification(Long userId, int unreadCount) {
-        // Send a WebSocket message to notify the user of unread notifications
+
         messagingTemplate.convertAndSend("/topic/notifications/" + userId, unreadCount);
     }
 

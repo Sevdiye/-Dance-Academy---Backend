@@ -1,6 +1,7 @@
 // src/main/java/org/example/danceacademy/persistence/jpa/converters/BookingEntityConverter.java
 package org.example.danceacademy.persistence.jpa.converters;
 
+import org.example.danceacademy.business.exception.NotificationNotFoundException;
 import org.example.danceacademy.domain.Booking;
 import org.example.danceacademy.domain.DanceClass;
 import org.example.danceacademy.domain.User;
@@ -17,10 +18,14 @@ public class BookingEntityConverter {
         if (booking == null) {
             return null;
         }
-
-        // Use dedicated converters for User and DanceClass
         UserEntity userEntity = UserEntityConverter.domainToEntity(booking.getUser());
-        DanceClassEntity danceClassEntity = DanceClassEntityConverter.domainToEntity(booking.getDanceClass());
+        DanceClassEntity danceClassEntity;
+        try {
+            danceClassEntity = DanceClassEntityConverter.domainToEntity(booking.getDanceClass());
+
+        } catch (NullPointerException e) {
+            throw new NotificationNotFoundException(e.getMessage());
+        }
 
         return new BookingEntity(
                 booking.getId(),
@@ -39,10 +44,16 @@ public class BookingEntityConverter {
 
         // THIS IS THE CRUCIAL FIX:
         // Use the dedicated UserEntityConverter to convert UserEntity to User domain object
-        User userDomain = UserEntityConverter.entityToDomain(entity.getUser());
+        User userDomain;
+        DanceClass danceClassDomain;
+        try {
+            userDomain = UserEntityConverter.entityToDomain(entity.getUser());
+            danceClassDomain = DanceClassEntityConverter.entityToDomain(entity.getDanceClass());
 
+        } catch (Exception e) {
+            throw new NotificationNotFoundException(e.getMessage());
+        }
         // Use the dedicated DanceClassEntityConverter to convert DanceClassEntity to DanceClass domain object
-        DanceClass danceClassDomain = DanceClassEntityConverter.entityToDomain(entity.getDanceClass());
 
         return new Booking(
                 entity.getId(),

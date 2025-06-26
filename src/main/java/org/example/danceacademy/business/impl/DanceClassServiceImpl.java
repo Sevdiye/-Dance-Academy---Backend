@@ -5,6 +5,7 @@ import org.example.danceacademy.business.DanceClassService;
 import org.example.danceacademy.business.BookingService;
 import org.example.danceacademy.business.exception.DanceClassNotFoundException;
 import org.example.danceacademy.business.exception.InvalidDanceClassException;
+import org.example.danceacademy.business.exception.NotificationNotFoundException;
 import org.example.danceacademy.domain.*;
 import org.example.danceacademy.persistence.*;
 import org.springframework.stereotype.Service;
@@ -17,6 +18,7 @@ public class DanceClassServiceImpl implements DanceClassService {
 
     private final DanceClassRepository danceClassRepository;
     private final BookingService bookingService;
+    private final BookingRepository bookingRepository;
 
     @Override
     public DanceClass create(DanceClass danceClass) {
@@ -78,19 +80,18 @@ public class DanceClassServiceImpl implements DanceClassService {
 
     @Override
     public void cancel(Long id) {
-        try {
+
             DanceClass danceClass = danceClassRepository.findById(id)
                     .orElseThrow(() -> new DanceClassNotFoundException("DanceClass not found"));
             danceClassRepository.cancel(id);
 
+        try {
             List<Booking> bookings = bookingService.getBookingsByDanceClassId(id);
             for (Booking booking : bookings) {
-                bookingService.cancel(booking.getId());
+                bookingRepository.cancelBooking(booking.getId());
             }
-        } catch (RuntimeException e) {
-            throw e;
         } catch (Exception e) {
-            throw new RuntimeException("Unexpected error during dance class cancellation.", e);
+            throw new NotificationNotFoundException("123");
         }
     }
 }

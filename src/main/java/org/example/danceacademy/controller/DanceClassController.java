@@ -6,6 +6,7 @@ import org.example.danceacademy.business.DanceClassService;
 import org.example.danceacademy.business.BookingService;
 import org.example.danceacademy.business.exception.DanceClassNotFoundException;
 import org.example.danceacademy.business.exception.InvalidDanceClassException;
+import org.example.danceacademy.business.exception.NotificationNotFoundException;
 import org.example.danceacademy.business.impl.NotificationService;
 import org.example.danceacademy.controller.converters.DanceClassConverter;
 import org.example.danceacademy.controller.dto.danceClass.*;
@@ -72,9 +73,9 @@ public class DanceClassController {
             return ResponseEntity.noContent().build();
         } catch (DanceClassNotFoundException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
-        } catch (Exception e) {
+        } catch (NotificationNotFoundException e) {
             log.error("Unexpected error in cancelDanceClass: {}", e.getMessage(), e);
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("An unexpected error occurred.");
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("An unexpected error occurred.");
         }
     }
 

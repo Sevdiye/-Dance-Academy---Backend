@@ -1,6 +1,7 @@
 package org.example.danceacademy.controller;
 
 import jakarta.annotation.security.RolesAllowed;
+import org.example.danceacademy.business.exception.DanceClassNotFoundException;
 import org.example.danceacademy.controller.dto.membership.CreateMembershipRequest;
 import org.example.danceacademy.controller.dto.membership.CreateMembershipResponse;
 import org.example.danceacademy.controller.dto.membership.GetAllMembershipsResponse;
@@ -37,10 +38,15 @@ public class MembershipController {
     @PutMapping("/{id}")
     @RolesAllowed("ADMIN")
     public ResponseEntity<Void> updateMembership(@PathVariable Long id, @RequestBody UpdateMembershipRequest request) {
-        Membership membership = MembershipConverter.fromUpdateRequest(request);
-        membership.setId(id);
-        membershipService.updateMembership(id, membership);
-        return ResponseEntity.noContent().build();
+        try {
+            Membership membership = MembershipConverter.fromUpdateRequest(request);
+            membership.setId(id);
+            membershipService.updateMembership(id, membership);
+            return ResponseEntity.noContent().build();
+        } catch (Exception e) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+    }
+
     }
 
     @DeleteMapping("/{id}")

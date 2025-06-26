@@ -18,7 +18,10 @@ public class MembershipConverter {
     }
 
     public static Membership fromUpdateRequest(UpdateMembershipRequest request) {
-        return new Membership(null, request.getName(), request.getPrice());
+        return  Membership.builder()
+                .price(request.getPrice())
+                .name(request.getName())
+                .build();
     }
 
 }

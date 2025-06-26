@@ -36,13 +36,12 @@ public class BookingServiceImpl implements BookingService {
                 maxBookingsAllowed = 3;
                 break;
             case "Premium Membership":
-                maxBookingsAllowed = Integer.MAX_VALUE; // Unlimited bookings
+                maxBookingsAllowed = Integer.MAX_VALUE;
                 break;
             default:
                 throw new MembershipException("Unknown membership type: " + membershipName);
         }
 
-        // Premium users have no limits, so skip the check
         if (maxBookingsAllowed == Integer.MAX_VALUE) {
             return;
         }
@@ -72,20 +71,6 @@ public class BookingServiceImpl implements BookingService {
         Long userId = booking.getUser().getId();
         Long danceClassId = booking.getDanceClass().getId();
 
-        User user = userRepository.get(userId)
-                .orElseThrow(() -> new UserNotFoundException("User not found."));
-        if (user.getMembershipType() == null) {
-            throw new MembershipException("User does not have a valid membership.");
-        }
-
-        DanceClass danceClass = danceClassRepository.findById(danceClassId)
-                .orElseThrow(() -> new DanceClassNotFoundException("Dance class not found."));
-        if (danceClass.getStatus() == DanceClassStatus.CANCELLED) {
-            throw new InvalidBookingException("Cannot book a cancelled class.");
-        }
-
-        checkMembershipBookingLimit(user, danceClass.getStartTime());
-
         if (bookingRepository.existsByUserIdAndDanceClassId(userId, danceClassId)) {
             Booking existingBooking = bookingRepository.findByDanceClassId(danceClassId).stream()
                     .filter(b -> b.getUser().getId().equals(userId))
@@ -102,13 +87,27 @@ public class BookingServiceImpl implements BookingService {
             }
         }
 
-        // Assuming checkClassCapacity exists and is correct
+        User user = userRepository.get(userId)
+                .orElseThrow(() -> new UserNotFoundException("User not found."));
+        if (user.getMembershipType() == null) {
+            throw new MembershipException("User does not have a valid membership.");
+        }
+
+        DanceClass danceClass = danceClassRepository.findById(danceClassId)
+                .orElseThrow(() -> new DanceClassNotFoundException("Dance class not found."));
+        if (danceClass.getStatus() == DanceClassStatus.CANCELLED) {
+            throw new InvalidBookingException("Cannot book a cancelled class.");
+        }
+
+        checkMembershipBookingLimit(user, danceClass.getStartTime());
         checkClassCapacity(danceClassId);
+
+        booking.setUser(user);
+        booking.setDanceClass(danceClass);
+
         booking.setBookingStatus(BookingStatus.CONFIRMED);
         return bookingRepository.create(booking);
     }
-
-
 
     @Override
     public Booking createWaitingBooking(Booking booking) {
@@ -119,9 +118,9 @@ public class BookingServiceImpl implements BookingService {
             Long userId = booking.getUser().getId();
             Long danceClassId = booking.getDanceClass().getId();
 
-            userRepository.get(userId)
+            User user = userRepository.get(userId)
                     .orElseThrow(() -> new UserNotFoundException("User not found."));
-            danceClassRepository.findById(danceClassId)
+            DanceClass danceClass = danceClassRepository.findById(danceClassId)
                     .orElseThrow(() -> new DanceClassNotFoundException("Dance class not found."));
 
             if (bookingRepository.existsByUserIdAndDanceClassId(userId, danceClassId)) {
@@ -138,6 +137,10 @@ public class BookingServiceImpl implements BookingService {
                     return bookingRepository.update(existingBooking.getId(), existingBooking);
                 }
             }
+
+            booking.setUser(user);
+            booking.setDanceClass(danceClass);
+
             booking.setBookingStatus(BookingStatus.WAITING_FOR_SPOT);
             return bookingRepository.create(booking);
 
@@ -147,6 +150,7 @@ public class BookingServiceImpl implements BookingService {
             throw new RuntimeException("Unexpected error during waiting booking creation.", e);
         }
     }
+
 
     @Override
     public Booking update(Booking booking) {

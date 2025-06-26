@@ -2,6 +2,7 @@ package org.example.danceacademy.business.impl;
 
 import org.example.danceacademy.business.AuthenticationService;
 import org.example.danceacademy.business.MembershipService;
+import org.example.danceacademy.business.exception.EmailAlreadyInUseException;
 import org.example.danceacademy.business.exception.InvalidMembershipException;
 import org.example.danceacademy.domain.Membership;
 import org.example.danceacademy.domain.User;
@@ -40,9 +41,9 @@ public class AuthenticationServiceImpl implements AuthenticationService {
     }
 
     @Override
-    public AuthResponse signup(User user, Long membershipId) throws InvalidCredentialsException {
+    public AuthResponse signup(User user, Long membershipId) throws EmailAlreadyInUseException {
         if (userRepository.getByEmail(user.getEmail()).isPresent()) {
-            throw new InvalidCredentialsException();
+            throw new EmailAlreadyInUseException("This email is already registered");
         }
 
         Membership membership = membershipRepository.findById(membershipId);

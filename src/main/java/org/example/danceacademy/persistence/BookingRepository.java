@@ -20,4 +20,6 @@ public interface BookingRepository {
     List<User> findUsersByDanceClassIdAndStatus(Long danceClassId, BookingStatus status);
     List<Booking> findByUserIdAndBookingStatus(Long userId, BookingStatus bookingStatus);
     long countConfirmedBookingsForUserInWeek(Long userId, LocalDateTime startOfWeek, LocalDateTime endOfWeek);
+    void cancelBooking(Long bookingId);
+
 }
