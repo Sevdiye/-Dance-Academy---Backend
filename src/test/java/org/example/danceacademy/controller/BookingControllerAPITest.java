@@ -72,13 +72,13 @@ class BookingControllerAPITest {
 
         DanceClass danceClass = new DanceClass();
         danceClass.setId(danceClassId);
-        // Set capacity and start time for the dance class if needed for specific tests
+
         danceClass.setCapacity(10);
         danceClass.setStartTime(LocalDateTime.now().plusDays(1));
         booking.setDanceClass(danceClass);
 
-        booking.setBookingDate(MOCK_BOOKING_DATE); // Use the fixed mock date
-        booking.setBookingStatus(status); // Set the booking status
+        booking.setBookingDate(MOCK_BOOKING_DATE);
+        booking.setBookingStatus(status);
 
         return booking;
     }

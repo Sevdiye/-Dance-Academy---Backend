@@ -87,17 +87,6 @@ class NotificationServiceTest {
                 notificationService.getNotifications("unread", -1, 5, user.getId()));
     }
 
-//    @Test
-//    void markAsRead_shouldUpdateNotification() {
-//        when(notificationRepository.findById(notification.getId())).thenReturn(Optional.of(notification));
-//        when(requestAccessToken.getUserId()).thenReturn(user.getId());
-//
-//        notificationService.markAsRead(notification.getId());
-//
-//        assertTrue(notification.isRead());
-//        verify(notificationRepository).updateNotification(notification.getId(), notification);
-//    }
-
     @Test
     void markAsRead_shouldThrowNotificationNotFoundException() {
         when(notificationRepository.findById(999L)).thenReturn(Optional.empty());
@@ -121,17 +110,6 @@ class NotificationServiceTest {
 
         verify(messagingTemplate).convertAndSend("/topic/notifications/" + user.getId(), 3);
     }
-
-//    @Test
-//    void getUnreadCountForUser_shouldReturnCount() {
-//        when(requestAccessToken.getUserId()).thenReturn(user.getId());
-//        when(notificationRepository.getUnreadCountByUserId(user.getId())).thenReturn(7);
-//
-//        int count = notificationService.getUnreadCountForUser(user.getId());
-//
-//        assertEquals(7, count);
-//        verify(notificationRepository).getUnreadCountByUserId(user.getId());
-//    }
 
     @Test
     void getUnreadCountForUser_shouldThrowUnauthorizedDataAccessException() {

@@ -1,5 +1,8 @@
 package org.example.danceacademy.business.impl;
 
+import org.example.danceacademy.business.exception.UnauthorizedDataAccessException;
+import org.example.danceacademy.configuration.security.token.AccessToken;
+import org.example.danceacademy.configuration.security.token.TokenEncoder;
 import org.example.danceacademy.domain.User;
 import org.example.danceacademy.domain.UserRole;
 import org.example.danceacademy.persistence.UserRepository;
@@ -26,6 +29,10 @@ class UserServiceImplTest {
     @InjectMocks
     private UserServiceImpl userService;
 
+    @Mock
+    private AccessToken requestAccessToken;
+
+
     private static final User sampleUser = User.builder()
             .id(1L)
             .firstName("Sevdiye")
@@ -41,26 +48,6 @@ class UserServiceImplTest {
         MockitoAnnotations.openMocks(this);
     }
 
-//    @Test
-//    void getUserById_shouldReturnUserWhenExists() {
-//        when(userRepository.get(1L)).thenReturn(Optional.of(sampleUser));
-//
-//        Optional<User> result = userService.getUserById(1L);
-//
-//        assertTrue(result.isPresent());
-//        assertEquals(sampleUser, result.get());
-//        verify(userRepository, times(1)).get(1L);
-//    }
-
-//    @Test
-//    void getUserById_shouldReturnEmptyWhenUserNotFound() {
-//        when(userRepository.get(2L)).thenReturn(Optional.empty());
-//
-//        Optional<User> result = userService.getUserById(2L);
-//
-//        assertTrue(result.isEmpty());
-//        verify(userRepository).get(2L);
-//    }
 
     @Test
     void getUserByEmail_shouldReturnUserWhenExists() {
@@ -125,10 +112,33 @@ class UserServiceImplTest {
 
     @Test
     void changePassword_shouldCallUpdatePassword() {
-        doNothing().when(userRepository).updatePassword(1L, "newPassword123");
+        doNothing().when(userRepository).updatePassword(1L, "newPassword@123");
 
-        userService.changePassword(1L, "newPassword123");
+        userService.changePassword(1L, "newPassword@123");
 
-        verify(userRepository).updatePassword(1L, "newPassword123");
+        verify(userRepository).updatePassword(1L, "newPassword@123");
     }
+
+    @Test
+    void getUserById_shouldThrowExceptionWhenUnauthorized() {
+        when(requestAccessToken.getUserId()).thenReturn(2L);
+
+        assertThrows(UnauthorizedDataAccessException.class, () -> {
+            userService.getUserById(1L);
+        });
+
+        verify(userRepository, never()).get(any());
+    }
+    @Test
+    void getUserById_shouldReturnUserWhenAuthorized() throws UnauthorizedDataAccessException {
+        when(requestAccessToken.getUserId()).thenReturn(1L);
+        when(userRepository.get(1L)).thenReturn(Optional.of(sampleUser));
+
+        Optional<User> result = userService.getUserById(1L);
+
+        assertTrue(result.isPresent());
+        assertEquals(sampleUser, result.get());
+        verify(userRepository).get(1L);
+    }
+
 }

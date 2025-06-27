@@ -30,7 +30,7 @@ public class NotificationController {
             Page<NotificationDTO> notifications = notificationService.getNotifications(status, page, size, userId);
             return ResponseEntity.ok(notifications);
         } catch (UnauthorizedDataAccessException e) {
-            // Return 403 Forbidden if access is unauthorized
+
             return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
         } catch (InvalidCredentialsException re) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();

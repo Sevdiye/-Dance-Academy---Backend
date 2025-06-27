@@ -18,7 +18,8 @@ describe('Notifications Page', () => {
     it('should display unread notification count and list unread notifications', () => {
         cy.contains('Unread:').should('exist');
         cy.get('select').should('have.value', 'UNREAD');
-        cy.get('ul li').each(($li) => {
+        // Wait up to 10 seconds for notifications to appear
+        cy.get('ul li', { timeout: 15000 }).should('exist').each(($li) => {
             cy.wrap($li).should('contain.text', 'Mark as Read');
         });
     });

@@ -80,7 +80,6 @@ public class BookingServiceImpl implements BookingService {
             if (existingBooking.getBookingStatus() == BookingStatus.CONFIRMED) {
                 throw new BookingAlreadyExistsException("User has already booked this class.");
             } else {
-                // Assuming checkClassCapacity exists and is correct
                 checkClassCapacity(danceClassId);
                 existingBooking.setBookingStatus(BookingStatus.CONFIRMED);
                 return bookingRepository.update(existingBooking.getId(), existingBooking);
@@ -150,7 +149,6 @@ public class BookingServiceImpl implements BookingService {
             throw new RuntimeException("Unexpected error during waiting booking creation.", e);
         }
     }
-
 
     @Override
     public Booking update(Booking booking) {

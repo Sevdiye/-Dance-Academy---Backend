@@ -1,5 +1,7 @@
 package org.example.danceacademy.business.impl;
 
+import org.example.danceacademy.controller.dto.statistics.CategoryBookingCountDTO;
+import org.example.danceacademy.controller.dto.statistics.CategoryOccupancyDTO;
 import org.example.danceacademy.domain.Category;
 import org.example.danceacademy.persistence.CategoryRepository;
 import org.example.danceacademy.persistence.DanceClassRepository;
@@ -94,7 +96,7 @@ class CategoryServiceImplTest {
 
     @Test
     void deleteCategory_shouldCallRepositoryDelete() {
-        // Must stub both existence and not-in-use checks
+
         when(categoryRepository.get(1L)).thenReturn(Optional.of(category1));
         when(danceClassRepository.existsByCategoryId(1L)).thenReturn(false);
 
@@ -102,4 +104,64 @@ class CategoryServiceImplTest {
 
         verify(categoryRepository, times(1)).delete(1L);
     }
+
+
+    @Test
+    void isCategoryUsed_shouldReturnTrueWhenDanceClassesExist() {
+        when(danceClassRepository.existsByCategoryId(1L)).thenReturn(true);
+
+        boolean result = categoryService.isCategoryUsed(1L);
+
+        assertTrue(result);
+        verify(danceClassRepository, times(1)).existsByCategoryId(1L);
+    }
+
+    @Test
+    void isCategoryUsed_shouldReturnFalseWhenNoDanceClassesExist() {
+        when(danceClassRepository.existsByCategoryId(1L)).thenReturn(false);
+
+        boolean result = categoryService.isCategoryUsed(1L);
+
+        assertFalse(result);
+        verify(danceClassRepository, times(1)).existsByCategoryId(1L);
+    }
+
+    @Test
+    void getBookingCountPerCategory_shouldReturnDTOList() {
+        List<Object[]> rawData = List.of(
+                new Object[]{"Ballet", 5L},
+                new Object[]{"Hip-Hop", 10L}
+        );
+        when(categoryRepository.getBookingCountPerCategory()).thenReturn(rawData);
+
+        List<CategoryBookingCountDTO> result = categoryService.getBookingCountPerCategory();
+
+        assertEquals(2, result.size());
+        assertEquals("Ballet", result.get(0).getCategory());
+        assertEquals(5L, result.get(0).getBookingCount());
+        assertEquals("Hip-Hop", result.get(1).getCategory());
+        assertEquals(10L, result.get(1).getBookingCount());
+        verify(categoryRepository, times(1)).getBookingCountPerCategory();
+    }
+
+    @Test
+    void getAverageOccupancyPerCategory_shouldReturnDTOList() {
+        List<Object[]> rawData = List.of(
+                new Object[]{"Ballet", 0.75},
+                new Object[]{"Hip-Hop", 0.60}
+        );
+        when(categoryRepository.getAverageOccupancyPerCategory()).thenReturn(rawData);
+
+        List<CategoryOccupancyDTO> result = categoryService.getAverageOccupancyPerCategory();
+
+        assertEquals(2, result.size());
+        assertEquals("Ballet", result.get(0).getCategory());
+        assertEquals(0.75, result.get(0).getAvgOccupancy());
+        assertEquals("Hip-Hop", result.get(1).getCategory());
+        assertEquals(0.60, result.get(1).getAvgOccupancy());
+        verify(categoryRepository, times(1)).getAverageOccupancyPerCategory();
+    }
+
+
+
 }
